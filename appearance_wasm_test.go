@@ -75,14 +75,15 @@ func TestLayoutMeasurement(t *testing.T) {
 
 func waitLayoutSize(t *testing.T, sizes <-chan LayoutSize, width float64) {
 	t.Helper()
-	timeout := time.After(3 * time.Second)
+	timeout := time.NewTimer(3 * time.Second)
+	defer timeout.Stop()
 	for {
 		select {
 		case size := <-sizes:
 			if approximately(size.Width, width) {
 				return
 			}
-		case <-timeout:
+		case <-timeout.C:
 			t.Fatalf("no size notification for width %.1f", width)
 		}
 	}

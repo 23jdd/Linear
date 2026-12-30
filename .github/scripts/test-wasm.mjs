@@ -56,8 +56,8 @@ async function report(code, error = "") {
     body: JSON.stringify({ code, error, lines }),
   });
 }
-addEventListener("error", e => report(1, e.message || "Browser script error"));
-addEventListener("unhandledrejection", e => report(1, String(e.reason)));
+addEventListener("error", e => report(1, e.error?.stack || e.message || "Browser script error"));
+addEventListener("unhandledrejection", e => report(1, e.reason?.stack || String(e.reason)));
 (async () => {
   const go = new Go();
   go.argv = ["linear.test", "-test.v", "-test.count=1", "-test.timeout=45s"];

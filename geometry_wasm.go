@@ -108,7 +108,7 @@ const sizeObserverEvent = "linear-size-changed"
 var sharedResizeObserver, sharedResizeMutation js.Value
 var sharedResizePending js.Value
 var sharedResizeCallback, sharedResizeMutationCallback, sharedResizeFrameCallback js.Func
-var resizeFramePending bool
+var resizeFrameRequest js.Value
 var resizeSubscriptionID uint64
 
 func eachSizeTarget(root js.Value, visit func(js.Value)) {
@@ -140,9 +140,8 @@ func queueSizeNotification(target js.Value) {
 	// Coalesce multiple notifications for the same registration. The token
 	// also prevents an older queued notification from reaching its replacement.
 	sharedResizePending.Call("set", target, target.Call("getAttribute", sizeObserverAttr))
-	if !resizeFramePending {
-		resizeFramePending = true
-		js.Global().Call("requestAnimationFrame", sharedResizeFrameCallback)
+	if resizeFrameRequest.IsUndefined() {
+		resizeFrameRequest = js.Global().Call("requestAnimationFrame", sharedResizeFrameCallback)
 	}
 }
 
@@ -152,7 +151,7 @@ func installSizeObserver() {
 	}
 	sharedResizePending = js.Global().Get("Map").New()
 	sharedResizeFrameCallback = js.FuncOf(func(_ js.Value, _ []js.Value) any {
-		resizeFramePending = false
+		resizeFrameRequest = js.Undefined()
 		batch := js.Global().Get("Array").Call("from", sharedResizePending)
 		sharedResizePending.Call("clear")
 		for i := 0; i < batch.Length(); i++ {

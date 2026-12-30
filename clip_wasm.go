@@ -49,7 +49,9 @@ func PolygonClip(points ...ClipPoint) ClipShape {
 // their layout bounds. It is independent of Box.Clip (overflow clipping).
 func (w *Widget[T]) ClipPath(shape ClipShape) T {
 	if shape.ellipse != "" {
-		w.node.UnsafeCSS("clip-path", shape.ellipse)
+		// Use the same managed declaration as the native shapes. An inline
+		// style would override subsequent ClipPath and ClearClipPath calls.
+		w.node.Apply(dom.Styles().UnsafeCSS("clip-path", shape.ellipse))
 	} else {
 		w.node.ClipPath(shape.native)
 	}
