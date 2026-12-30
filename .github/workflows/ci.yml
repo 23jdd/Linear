@@ -1,0 +1,119 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native:
+    name: Native tests and documentation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Check formatting
+        shell: bash
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "Run gofmt on:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: Verify dependencies
+        run: |
+          go mod download
+          go mod verify
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test -v -count=1 ./...
+
+      - name: Check generated API documentation
+        run: go run ./cmd/docgen -check
+
+  wasm:
+    name: WASM build and browser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Locate Chromium browser
+        shell: bash
+        run: |
+          for name in google-chrome google-chrome-stable chromium chromium-browser; do
+            if command -v "$name" >/dev/null; then
+              echo "BROWSER=$(command -v "$name")" >> "$GITHUB_ENV"
+              "$name" --version
+              exit 0
+            fi
+          done
+          echo "::error::No Chrome/Chromium found on the runner"
+          exit 1
+
+      - name: Vet WASM code
+        env:
+          GOOS: js
+          GOARCH: wasm
+          CGO_ENABLED: "0"
+        run: go vet ./...
+
+      - name: Compile WASM tests
+        env:
+          GOOS: js
+          GOARCH: wasm
+          CGO_ENABLED: "0"
+        run: go test -c -o "$RUNNER_TEMP/linear.test.wasm" .
+
+      - name: Build all examples
+        env:
+          GOOS: js
+          GOARCH: wasm
+          CGO_ENABLED: "0"
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/linear-wasm"
+          for example in examples/*/; do
+            name="$(basename "$example")"
+            echo "Building $name"
+            go build -trimpath -o "$RUNNER_TEMP/linear-wasm/$name.wasm" "./$example"
+          done
+
+      - name: Run tests in Chrome
+        run: node .github/scripts/test-wasm.mjs "$RUNNER_TEMP/linear.test.wasm"
+
+      - name: Upload example binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: linear-wasm-examples
+          path: ${{ runner.temp }}/linear-wasm/*.wasm
+          if-no-files-found: error
+          retention-days: 7

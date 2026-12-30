@@ -1,0 +1,213 @@
+//go:build js && wasm
+
+package ui
+
+import (
+	"strconv"
+	"strings"
+	"syscall/js"
+
+	"github.com/23jdd/dom"
+)
+
+// Rect is an axis-aligned rectangle in CSS pixels.
+type Rect struct {
+	X, Y          float64
+	Width, Height float64
+}
+
+// LayoutSize is the untransformed border-box size in CSS pixels. The name
+// distinguishes it from Size, the existing Small/Medium/Large preset.
+type LayoutSize struct{ Width, Height float64 }
+
+// Bounds returns the widget's layout bounding rectangle relative to the
+// viewport, including CSS transforms, but excluding shadows and clipping.
+// Detached or non-laid-out nodes return a zero rectangle. Scrolling changes
+// the viewport-relative position.
+func (w *Widget[T]) Bounds() Rect {
+	node := w.node.JSValue()
+	if !node.Get("isConnected").Bool() {
+		return Rect{}
+	}
+	r := node.Call("getBoundingClientRect")
+	return Rect{X: r.Get("x").Float(), Y: r.Get("y").Float(),
+		Width: r.Get("width").Float(), Height: r.Get("height").Float()}
+}
+
+func pixelValue(value string) (float64, bool) {
+	if !strings.HasSuffix(value, "px") {
+		return 0, false
+	}
+	n, err := strconv.ParseFloat(strings.TrimSuffix(value, "px"), 64)
+	return n, err == nil
+}
+
+func numberProperty(node js.Value, property string) float64 {
+	value := node.Get(property)
+	if value.Type() == js.TypeNumber {
+		return value.Float()
+	}
+	return 0
+}
+
+// actualSize uses resolved CSS dimensions to preserve subpixel precision, and
+// falls back to native integer layout metrics for inline/auto-sized elements.
+// It intentionally does not use getBoundingClientRect, which includes scaling.
+func actualSize(node js.Value) LayoutSize {
+	if !node.Get("isConnected").Bool() || node.Call("getClientRects").Length() == 0 {
+		return LayoutSize{}
+	}
+	style := js.Global().Call("getComputedStyle", node)
+	width, hasWidth := pixelValue(style.Get("width").String())
+	height, hasHeight := pixelValue(style.Get("height").String())
+	// Non-replaced inline elements ignore width/height. Their layout metric
+	// is the union of their inline fragments, not a specified CSS dimension.
+	if style.Get("display").String() == "inline" && node.Get("offsetWidth").Type() == js.TypeNumber {
+		return LayoutSize{numberProperty(node, "offsetWidth"), numberProperty(node, "offsetHeight")}
+	}
+	if style.Get("boxSizing").String() != "border-box" {
+		for _, prop := range []string{"paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"} {
+			n, _ := pixelValue(style.Get(prop).String())
+			width += n
+		}
+		for _, prop := range []string{"paddingTop", "paddingBottom", "borderTopWidth", "borderBottomWidth"} {
+			n, _ := pixelValue(style.Get(prop).String())
+			height += n
+		}
+	}
+	if !hasWidth {
+		if node.Get("offsetWidth").Type() == js.TypeNumber {
+			width = numberProperty(node, "offsetWidth")
+		} else {
+			width = numberProperty(node, "clientWidth")
+		}
+	}
+	if !hasHeight {
+		if node.Get("offsetHeight").Type() == js.TypeNumber {
+			height = numberProperty(node, "offsetHeight")
+		} else {
+			height = numberProperty(node, "clientHeight")
+		}
+	}
+	return LayoutSize{Width: width, Height: height}
+}
+
+// ActualSize returns the untransformed layout border-box, including padding
+// and border but not margin or shadows. Measure after mounting the widget.
+func (w *Widget[T]) ActualSize() LayoutSize { return actualSize(w.node.JSValue()) }
+func (w *Widget[T]) ActualWidth() float64   { return w.ActualSize().Width }
+func (w *Widget[T]) ActualHeight() float64  { return w.ActualSize().Height }
+
+const sizeObserverAttr = "data-linear-size-observer"
+const sizeObserverEvent = "linear-size-changed"
+
+// One observer pair per application. Native resize notifications are bridged
+// to DOM events, whose Go listeners are owned by dom's subtree lifecycle.
+// No global map holds widgets or per-widget js.Func callbacks.
+var sharedResizeObserver, sharedResizeMutation js.Value
+var sharedResizeCallback, sharedResizeMutationCallback js.Func
+
+func eachSizeTarget(root js.Value, visit func(js.Value)) {
+	if root.Get("nodeType").Type() != js.TypeNumber || root.Get("nodeType").Int() != 1 {
+		return
+	}
+	if root.Call("hasAttribute", sizeObserverAttr).Bool() {
+		visit(root)
+	}
+	matches := root.Call("querySelectorAll", "["+sizeObserverAttr+"]")
+	for i := 0; i < matches.Length(); i++ {
+		visit(matches.Index(i))
+	}
+}
+
+func observeSize(node js.Value) {
+	sharedResizeObserver.Call("observe", node, map[string]any{"box": "border-box"})
+}
+
+func installSizeObserver() {
+	if !sharedResizeObserver.IsUndefined() {
+		return
+	}
+	sharedResizeCallback = js.FuncOf(func(_ js.Value, args []js.Value) any {
+		entries := args[0]
+		for i := 0; i < entries.Length(); i++ {
+			target := entries.Index(i).Get("target")
+			if target.Get("isConnected").Bool() && target.Call("hasAttribute", sizeObserverAttr).Bool() {
+				target.Call("dispatchEvent", js.Global().Get("Event").New(sizeObserverEvent))
+			}
+		}
+		return nil
+	})
+	sharedResizeObserver = js.Global().Get("ResizeObserver").New(sharedResizeCallback)
+	// Observe only connected targets. Detach preserves the dom event listener
+	// and marker, so later insertion restores observation; removing a subtree
+	// unobserves all its targets, releasing the browser's references.
+	sharedResizeMutationCallback = js.FuncOf(func(_ js.Value, args []js.Value) any {
+		records := args[0]
+		for i := 0; i < records.Length(); i++ {
+			record := records.Index(i)
+			removed := record.Get("removedNodes")
+			for j := 0; j < removed.Length(); j++ {
+				eachSizeTarget(removed.Index(j), func(target js.Value) {
+					if !target.Get("isConnected").Bool() {
+						sharedResizeObserver.Call("unobserve", target)
+					}
+				})
+			}
+			added := record.Get("addedNodes")
+			for j := 0; j < added.Length(); j++ {
+				eachSizeTarget(added.Index(j), func(target js.Value) {
+					if target.Get("isConnected").Bool() {
+						observeSize(target)
+					}
+				})
+			}
+		}
+		return nil
+	})
+	sharedResizeMutation = js.Global().Get("MutationObserver").New(sharedResizeMutationCallback)
+	sharedResizeMutation.Call("observe", js.Global().Get("document").Get("documentElement"),
+		map[string]any{"childList": true, "subtree": true})
+}
+
+// stopSizeObservation also handles an explicitly disposed but still mounted
+// subtree; ordinary dom-driven removals are handled by the mutation observer.
+func stopSizeObservation(root js.Value) {
+	if sharedResizeObserver.IsUndefined() {
+		return
+	}
+	eachSizeTarget(root, func(target js.Value) {
+		sharedResizeObserver.Call("unobserve", target)
+		target.Call("removeAttribute", sizeObserverAttr)
+	})
+}
+
+// OnSizeChanged reports the initial measured layout size and subsequent size
+// changes, asynchronously. Passing nil unregisters the callback. Pure visual
+// transforms do not change layout size, and detaching/reinserting is supported.
+func (w *Widget[T]) OnSizeChanged(fn func(LayoutSize)) T {
+	node := w.node.JSValue()
+	if w.node.HasAttr(sizeObserverAttr) {
+		sharedResizeObserver.Call("unobserve", node)
+		w.node.RemoveAttr(sizeObserverAttr)
+	}
+	w.on(sizeObserverEvent, w.node, sizeObserverEvent, nil)
+	if fn == nil {
+		return w.self
+	}
+	installSizeObserver()
+	var last LayoutSize
+	delivered := false
+	w.on(sizeObserverEvent, w.node, sizeObserverEvent, func(dom.Event) {
+		size := w.ActualSize()
+		if !delivered || size != last {
+			delivered, last = true, size
+			fn(size)
+		}
+	})
+	w.node.Attr(sizeObserverAttr, "")
+	if node.Get("isConnected").Bool() {
+		observeSize(node)
+	}
+	return w.self
+}

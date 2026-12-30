@@ -1,0 +1,5 @@
+.idea
+*.exe
+*.wasm
+*.wasm.gz
+*.wasm.br
