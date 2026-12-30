@@ -137,29 +137,5 @@ go build -o app.wasm ./examples/counter
 
 运行开发命令时请使用宿主机环境，不要给命令本身设置 js/wasm。
 
-库内置主题 CSS（业务无需编写），不依赖前端框架或图表 JS 库。
 
 
-## CI
-
-[GitHub Actions CI](.github/workflows/ci.yml) 会在 push、pull request 或手动触发时执行两个并行任务：
-
-- Native：gofmt、依赖校验、go vet、原生测试、API 文档一致性检查。
-- WASM：js/wasm 静态检查、WASM 测试编译、在 Chrome/Chromium 中实际执行测试、编译所有示例并保存 WASM 构建产物（7 天）。
-
-Go 版本从 go.mod 读取。CI 使用 GitHub 托管 Ubuntu runner，检测其预装的 Chrome/Chromium；浏览器测试不需要 npm 依赖。
-
-本地运行相同的浏览器测试（PowerShell，需 Node.js 和 Chrome/Chromium）：
-
-```powershell
-$env:GOOS = "js"
-$env:GOARCH = "wasm"
-$env:CGO_ENABLED = "0"
-go test -c -o "$env:TEMP/linear.test.wasm" .
-Remove-Item Env:GOOS, Env:GOARCH, Env:CGO_ENABLED
-
-# 如果未能自动定位浏览器，可设置 $env:BROWSER 为浏览器可执行文件路径。
-node .github/scripts/test-wasm.mjs "$env:TEMP/linear.test.wasm"
-```
-
-测试程序的非零退出状态、浏览器提前退出和超时都会使 CI 失败。CI 不会自动发布或上传到 Git tag/release；WASM 示例仅保存为对应运行的 artifacts。
