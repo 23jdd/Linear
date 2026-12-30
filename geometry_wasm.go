@@ -101,11 +101,15 @@ func (w *Widget[T]) ActualHeight() float64  { return w.ActualSize().Height }
 const sizeObserverAttr = "data-linear-size-observer"
 const sizeObserverEvent = "linear-size-changed"
 
-// One observer pair per application. Native resize notifications are bridged
-// to DOM events, whose Go listeners are owned by dom's subtree lifecycle.
-// No global map holds widgets or per-widget js.Func callbacks.
+// One observer pair per application. ResizeObserver only queues targets.
+// Delivery occurs in a later animation frame, outside the observer's layout
+// notification phase. The pending map contains only DOM targets awaiting that
+// frame; Go event listeners are owned by dom's subtree lifecycle.
 var sharedResizeObserver, sharedResizeMutation js.Value
-var sharedResizeCallback, sharedResizeMutationCallback js.Func
+var sharedResizePending js.Value
+var sharedResizeCallback, sharedResizeMutationCallback, sharedResizeFrameCallback js.Func
+var resizeFramePending bool
+var resizeSubscriptionID uint64
 
 func eachSizeTarget(root js.Value, visit func(js.Value)) {
 	if root.Get("nodeType").Type() != js.TypeNumber || root.Get("nodeType").Int() != 1 {
@@ -124,17 +128,52 @@ func observeSize(node js.Value) {
 	sharedResizeObserver.Call("observe", node, map[string]any{"box": "border-box"})
 }
 
+func unobserveSize(node js.Value) {
+	sharedResizeObserver.Call("unobserve", node)
+	sharedResizePending.Call("delete", node)
+}
+
+func queueSizeNotification(target js.Value) {
+	if !target.Get("isConnected").Bool() || !target.Call("hasAttribute", sizeObserverAttr).Bool() {
+		return
+	}
+	// Coalesce multiple notifications for the same registration. The token
+	// also prevents an older queued notification from reaching its replacement.
+	sharedResizePending.Call("set", target, target.Call("getAttribute", sizeObserverAttr))
+	if !resizeFramePending {
+		resizeFramePending = true
+		js.Global().Call("requestAnimationFrame", sharedResizeFrameCallback)
+	}
+}
+
 func installSizeObserver() {
 	if !sharedResizeObserver.IsUndefined() {
 		return
 	}
+	sharedResizePending = js.Global().Get("Map").New()
+	sharedResizeFrameCallback = js.FuncOf(func(_ js.Value, _ []js.Value) any {
+		resizeFramePending = false
+		batch := js.Global().Get("Array").Call("from", sharedResizePending)
+		sharedResizePending.Call("clear")
+		for i := 0; i < batch.Length(); i++ {
+			entry := batch.Index(i)
+			target, token := entry.Index(0), entry.Index(1)
+			// A prior callback in this batch may have detached, disposed or
+			// re-registered this target. Recheck before calling its listener.
+			if target.Get("isConnected").Bool() &&
+				target.Call("getAttribute", sizeObserverAttr).Equal(token) {
+				target.Call("dispatchEvent", js.Global().Get("Event").New(sizeObserverEvent))
+			}
+		}
+		return nil
+	})
 	sharedResizeCallback = js.FuncOf(func(_ js.Value, args []js.Value) any {
 		entries := args[0]
 		for i := 0; i < entries.Length(); i++ {
-			target := entries.Index(i).Get("target")
-			if target.Get("isConnected").Bool() && target.Call("hasAttribute", sizeObserverAttr).Bool() {
-				target.Call("dispatchEvent", js.Global().Get("Event").New(sizeObserverEvent))
-			}
+			// Never invoke application Go code directly from ResizeObserver:
+			// even a channel send can resume a goroutine that modifies layout
+			// before the browser has finished delivering resize notifications.
+			queueSizeNotification(entries.Index(i).Get("target"))
 		}
 		return nil
 	})
@@ -150,7 +189,7 @@ func installSizeObserver() {
 			for j := 0; j < removed.Length(); j++ {
 				eachSizeTarget(removed.Index(j), func(target js.Value) {
 					if !target.Get("isConnected").Bool() {
-						sharedResizeObserver.Call("unobserve", target)
+						unobserveSize(target)
 					}
 				})
 			}
@@ -177,18 +216,19 @@ func stopSizeObservation(root js.Value) {
 		return
 	}
 	eachSizeTarget(root, func(target js.Value) {
-		sharedResizeObserver.Call("unobserve", target)
+		unobserveSize(target)
 		target.Call("removeAttribute", sizeObserverAttr)
 	})
 }
 
 // OnSizeChanged reports the initial measured layout size and subsequent size
-// changes, asynchronously. Passing nil unregisters the callback. Pure visual
-// transforms do not change layout size, and detaching/reinserting is supported.
+// changes, coalesced and delivered in a later animation frame. Passing nil
+// unregisters the callback. Pure visual transforms do not change layout size,
+// and detaching/reinserting is supported.
 func (w *Widget[T]) OnSizeChanged(fn func(LayoutSize)) T {
 	node := w.node.JSValue()
 	if w.node.HasAttr(sizeObserverAttr) {
-		sharedResizeObserver.Call("unobserve", node)
+		unobserveSize(node)
 		w.node.RemoveAttr(sizeObserverAttr)
 	}
 	w.on(sizeObserverEvent, w.node, sizeObserverEvent, nil)
@@ -205,7 +245,8 @@ func (w *Widget[T]) OnSizeChanged(fn func(LayoutSize)) T {
 			fn(size)
 		}
 	})
-	w.node.Attr(sizeObserverAttr, "")
+	resizeSubscriptionID++
+	w.node.Attr(sizeObserverAttr, strconv.FormatUint(resizeSubscriptionID, 10))
 	if node.Get("isConnected").Bool() {
 		observeSize(node)
 	}

@@ -113,6 +113,53 @@ func TestSizeChangedLifecycle(t *testing.T) {
 	}
 }
 
+// A layout update inside the application callback must run outside the
+// ResizeObserver notification phase, then receive another measurement.
+func TestSizeChangedCallbackCanResize(t *testing.T) {
+	sizes := make(chan LayoutSize, 8)
+	box := Box().WidthPx(100).HeightPx(42)
+	box.OnSizeChanged(func(size LayoutSize) {
+		if approximately(size.Width, 100) {
+			box.WidthPx(160)
+		}
+		sizes <- size
+	})
+	Mount(Box(box))
+	defer box.OnSizeChanged(nil)
+	waitLayoutSize(t, sizes, 100)
+	waitLayoutSize(t, sizes, 160)
+}
+
+func TestSizeNotificationCoalescingAndCancellation(t *testing.T) {
+	calls := 0
+	box := Box().WidthPx(100).HeightPx(42).
+		OnSizeChanged(func(LayoutSize) { calls++ })
+	Mount(box)
+	node := box.node.JSValue()
+
+	// Exercise the notification queue directly before the browser delivers
+	// the initial native resize. Multiple entries share one pending target.
+	queueSizeNotification(node)
+	pending := sharedResizePending.Get("size").Int()
+	queueSizeNotification(node)
+	if sharedResizePending.Get("size").Int() != pending || calls != 0 {
+		t.Fatal("resize notifications should coalesce and be deferred")
+	}
+	box.OnSizeChanged(nil)
+	if sharedResizePending.Call("has", node).Bool() {
+		t.Fatal("a cancelled subscription must be removed from the pending queue")
+	}
+	// Receive another frame's notification to ensure the cancelled callback
+	// remains silent even after the shared queue has been flushed.
+	sizes := make(chan LayoutSize, 8)
+	box.OnSizeChanged(func(size LayoutSize) { sizes <- size })
+	defer box.OnSizeChanged(nil)
+	waitLayoutSize(t, sizes, 100)
+	if calls != 0 {
+		t.Fatal("cancelled subscription delivered a notification")
+	}
+}
+
 func TestLinkAndRouteLink(t *testing.T) {
 	link := Link("Go", "/start").NewTab(true)
 	if link.node.JSValue().Get("tagName").String() != "A" || link.Href() != "/start" ||
