@@ -154,6 +154,15 @@ slider := ui.Slider("Volume").Range(0, 100).Step(5).SetValue(50).
     OnChange(func(v float64) { progress.SetValue(int(v)) })
 ```
 
+滑块的文字颜色和原生控件强调色可以分别设置：
+
+```go
+ui.Slider("R").Range(0, 255).
+    Color(ui.RGB(0xff0000)).AccentColor(ui.RGB(0xff0000))
+```
+
+`Color(Color)` 设置标签和当前数值的文字颜色；`AccentColor(Color)` 设置原生滑块强调色（具体外观由浏览器决定）。`ClearColor()` 和 `ClearAccentColor()` 分别恢复主题默认颜色。
+
 默认范围 0–100，步长 1，初始值 50。Range(lo, hi float64)、Step(float64)、
 SetValue(float64)、Value() float64、Name(string)、SetEnabled(bool)、OnChange(func(float64))。
 OnChange 监听 input 事件，因此拖动时连续回调；SetValue 限制在当前范围内并刷新数值文字。

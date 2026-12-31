@@ -329,6 +329,34 @@ func Slider(label string) *SliderWidget {
 	return w.SetValue(50)
 }
 func (w *SliderWidget) sync() { w.output.Text(w.control.GetValue()) }
+
+// Color sets the slider label and displayed value color, independently of the
+// native range control's accent color.
+func (w *SliderWidget) Color(value Color) *SliderWidget {
+	w.Widget.Color(value)
+	w.node.UnsafeCSS("--lu-slider-text", value.String())
+	return w
+}
+
+// ClearColor restores the theme's label and value colors.
+func (w *SliderWidget) ClearColor() *SliderWidget {
+	w.node.RemoveCSS("color").RemoveCSS("--lu-slider-text")
+	return w
+}
+
+// AccentColor sets the native slider's accent color without changing text.
+// The browser determines the exact rendering of its track and thumb.
+func (w *SliderWidget) AccentColor(value Color) *SliderWidget {
+	w.control.UnsafeCSS("--lu-slider-accent", value.String())
+	return w
+}
+
+// ClearAccentColor restores the current theme's accent color.
+func (w *SliderWidget) ClearAccentColor() *SliderWidget {
+	w.control.RemoveCSS("--lu-slider-accent")
+	return w
+}
+
 func (w *SliderWidget) Range(lo, hi float64) *SliderWidget {
 	if hi > lo {
 		w.minimum = lo

@@ -1068,6 +1068,14 @@ type SliderWidget struct {
 
 func Slider(label string) *SliderWidget
 
+func (w *SliderWidget) Color(value Color) *SliderWidget
+
+func (w *SliderWidget) ClearColor() *SliderWidget
+
+func (w *SliderWidget) AccentColor(value Color) *SliderWidget
+
+func (w *SliderWidget) ClearAccentColor() *SliderWidget
+
 func (w *SliderWidget) Range(lo, hi float64) *SliderWidget
 
 func (w *SliderWidget) Step(v float64) *SliderWidget

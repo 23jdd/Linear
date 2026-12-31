@@ -16,8 +16,9 @@
 .lu-header-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .lu-form{display:grid;gap:14px;min-width:0}
 .lu-slider-heading{display:flex;justify-content:space-between;gap:8px;align-items:center}
-.lu-slider-value{font:500 11px/1.4 var(--lu-font);font-variant-numeric:tabular-nums;color:var(--lu-muted);background:var(--lu-subtle);padding:3px 6px;border-radius:4px}
-.lu-slider{width:100%;margin:3px 0;accent-color:var(--lu-accent);cursor:pointer}
+.lu-slider-heading>.lu-label{color:var(--lu-slider-text,var(--lu-text))}
+.lu-slider-value{font:500 11px/1.4 var(--lu-font);font-variant-numeric:tabular-nums;color:var(--lu-slider-text,var(--lu-muted));background:var(--lu-subtle);padding:3px 6px;border-radius:4px}
+.lu-slider{width:100%;margin:3px 0;accent-color:var(--lu-slider-accent,var(--lu-accent));cursor:pointer}
 .lu-slider:disabled{opacity:.5;cursor:not-allowed}
 .lu-file{display:block;width:100%;max-width:100%;font-size:12px;color:var(--lu-muted);border:1px dashed var(--lu-border-strong);border-radius:var(--lu-radius);padding:8px;background:var(--lu-surface)}
 .lu-file::file-selector-button{cursor:pointer;background:var(--lu-subtle);border:1px solid var(--lu-border);color:var(--lu-text);border-radius:5px;padding:7px 9px;font:500 12px var(--lu-font);margin-right:10px}
