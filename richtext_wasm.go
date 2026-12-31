@@ -110,7 +110,7 @@ func inlineChildren(items []Inline) []dom.Element {
 // SetSpans replaces the contents, preserving retained instances included in
 // the new list. Removed runs have their resources released by dom.
 func (w *RichTextWidget) SetSpans(items ...Inline) *RichTextWidget {
-	w.node.ReplaceChildren(inlineChildren(items)...)
+	replaceComponentChildren(w.node, inlineChildren(items)...)
 	return w
 }
 
@@ -118,7 +118,7 @@ func (w *RichTextWidget) Add(items ...Inline) *RichTextWidget {
 	w.node.Children(inlineChildren(items)...)
 	return w
 }
-func (w *RichTextWidget) Clear() *RichTextWidget { w.node.Clear(); return w }
+func (w *RichTextWidget) Clear() *RichTextWidget { clearComponentChildren(w.node); return w }
 
 // SetText replaces all runs with plain text. To preserve styling, update the
 // individual SpanWidget using SetText instead.

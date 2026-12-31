@@ -130,10 +130,18 @@ func (w *Widget[T]) AlignSelf(a Alignment) T {
 	}
 	return w.self
 }
-func (w *Widget[T]) Focus() T  { w.node.Focus(); return w.self }
-func (w *Widget[T]) Remove()   { stopSizeObservation(w.node.JSValue()); w.node.Remove() }
+func (w *Widget[T]) Focus() T { w.node.Focus(); return w.self }
+func (w *Widget[T]) Remove() {
+	stopEditTree(w.node, true)
+	stopSizeObservation(w.node.JSValue())
+	w.node.Remove()
+}
 func (w *Widget[T]) Detach() T { w.node.Detach(); return w.self }
-func (w *Widget[T]) Dispose()  { stopSizeObservation(w.node.JSValue()); w.node.Dispose() }
+func (w *Widget[T]) Dispose() {
+	stopEditTree(w.node, true)
+	stopSizeObservation(w.node.JSValue())
+	w.node.Dispose()
+}
 func (w *Widget[T]) on(key string, target dom.Element, event string, handler func(dom.Event)) {
 	if cancel := w.handlers[key]; cancel != nil {
 		cancel()
@@ -316,7 +324,7 @@ func Mount(root Component) {
 		app = dom.Main().Id("linear-app")
 		body.Children(app)
 	}
-	app.ReplaceChildren(children([]Component{root})...)
+	replaceComponentChildren(app, children([]Component{root})...)
 	for _, cancel := range mountedCancel {
 		cancel()
 	}

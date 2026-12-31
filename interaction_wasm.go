@@ -34,7 +34,7 @@ func Dropdown(label string, items ...MenuItem) *MenuWidget {
 	return w.SetItems(items...)
 }
 func menuButtons(items []MenuItem, menu dom.Element, close func()) {
-	menu.Clear()
+	clearComponentChildren(menu)
 	for _, item := range items {
 		b := dom.Button().Type("button").Class("lu-menu-item").Disabled(item.Disabled)
 		if item.Danger {
@@ -60,7 +60,7 @@ func (w *MenuWidget) SetItems(items ...MenuItem) *MenuWidget {
 }
 func (w *MenuWidget) SetText(s string) *MenuWidget {
 	w.label = s
-	w.summary.ReplaceChildren(dom.Text(s), makeIcon(IconChevronDown))
+	replaceComponentChildren(w.summary, dom.Text(s), makeIcon(IconChevronDown))
 	return w
 }
 func (w *MenuWidget) AlignEnd(v bool) *MenuWidget { w.menu.ToggleClass("lu-menu-end", v); return w }
@@ -82,7 +82,7 @@ func Popover(label string, content ...Component) *PopoverWidget {
 	return w
 }
 func (w *PopoverWidget) SetChildren(items ...Component) *PopoverWidget {
-	w.panel.ReplaceChildren(children(items)...)
+	replaceComponentChildren(w.panel, children(items)...)
 	return w
 }
 func (w *PopoverWidget) AlignEnd(v bool) *PopoverWidget {
@@ -134,7 +134,7 @@ func (w *DialogWidget) SetDescription(s string) *DialogWidget {
 	return w
 }
 func (w *DialogWidget) SetChildren(items ...Component) *DialogWidget {
-	w.body.ReplaceChildren(children(items)...)
+	replaceComponentChildren(w.body, children(items)...)
 	return w
 }
 func (w *DialogWidget) Add(items ...Component) *DialogWidget {
@@ -273,7 +273,7 @@ func (w *ContextMenuWidget) SetItems(items ...MenuItem) *ContextMenuWidget {
 	return w
 }
 func (w *ContextMenuWidget) SetContent(content Component) *ContextMenuWidget {
-	w.content.ReplaceChildren(content.element())
+	replaceComponentChildren(w.content, content.element())
 	return w
 }
 func (w *ContextMenuWidget) Close() *ContextMenuWidget {
@@ -355,7 +355,7 @@ func CommandPalette(items ...CommandItem) *CommandPaletteWidget {
 func (w *CommandPaletteWidget) SetItems(items ...CommandItem) *CommandPaletteWidget {
 	w.items = append([]CommandItem(nil), items...)
 	w.buttons = nil
-	w.list.Clear()
+	clearComponentChildren(w.list)
 	for i, item := range w.items {
 		b := dom.Button().Type("button").Class("lu-command-item").Disabled(item.Disabled)
 		if item.Icon != "" {

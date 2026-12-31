@@ -174,3 +174,7 @@ ui.Run(ui.Column(
 嵌入的链式方法会返回其原始具体控件类型（例如 *BoxWidget），如需自定义类型的链式 API，
 可在业务 struct 上自行封装返回 *Meter 的方法。
 完整示例见 [examples/custom](../examples/custom/main.go)。
+
+## 自定义文本输入
+
+使用 `Box().Edit()` 接收文本和 IME 输入，不自动渲染 DOM。详见[底层文本输入](edit.md)及自定义 Editor 示例。

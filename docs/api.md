@@ -913,6 +913,87 @@ func (w *PaginationWidget) SetTotal(v int) *PaginationWidget
 func (w *PaginationWidget) OnChange(fn func(int)) *PaginationWidget
 ```
 
+## edit_wasm.go
+
+源文件：[edit_wasm.go](../edit_wasm.go)
+
+```go
+type InputEvent struct {
+	Text                         string
+	UpdateStart, UpdateEnd       int
+	SelectionStart, SelectionEnd int
+	IsComposing                  bool
+}
+
+type TextFormat struct {
+	RangeStart, RangeEnd               int
+	UnderlineStyle, UnderlineThickness string
+}
+
+type CharacterBoundsEvent struct{ RangeStart, RangeEnd int }
+
+func EditContextSupported() bool
+
+func (w *BoxWidget) Edit() *BoxWidget
+
+func (w *BoxWidget) StopEdit() *BoxWidget
+
+func (w *BoxWidget) OnInput(fn func(InputEvent)) *BoxWidget
+
+func (w *BoxWidget) OnCompositionStart(fn func()) *BoxWidget
+
+func (w *BoxWidget) OnCompositionEnd(fn func()) *BoxWidget
+
+func (w *BoxWidget) OnTextFormatUpdate(fn func([]TextFormat)) *BoxWidget
+
+func (w *BoxWidget) OnCharacterBoundsUpdate(fn func(CharacterBoundsEvent)) *BoxWidget
+
+func (w *BoxWidget) Focus() *BoxWidget
+
+func (w *BoxWidget) Blur() *BoxWidget
+
+func (w *BoxWidget) UpdateText(start, end int, text string) *BoxWidget
+
+func (w *BoxWidget) UpdateSelection(start, end int) *BoxWidget
+
+func (w *BoxWidget) UpdateControlBounds(rect Rect) *BoxWidget
+
+func (w *BoxWidget) UpdateSelectionBounds(rect Rect) *BoxWidget
+
+func (w *BoxWidget) UpdateCharacterBounds(start int, rects []Rect) *BoxWidget
+```
+
+## file_dialog_wasm.go
+
+源文件：[file_dialog_wasm.go](../file_dialog_wasm.go)
+
+```go
+type FileDialogOptions struct {
+	Multiple bool
+	Accept   []string
+	OnCancel func()
+	OnError  func(error)
+}
+
+type DirectoryDialogOptions struct {
+	OnCancel func()
+	OnError  func(error)
+}
+
+type Directory struct {
+	Name  string
+	Files []File
+}
+
+func (e pickerFailure) Error() string
+
+func OpenFileDialog(options FileDialogOptions, selected func([]File))
+
+func OpenDirectoryDialog(options DirectoryDialogOptions, selected func(Directory))
+
+func (w *Widget[T]) OnDropFiles(fn func([]File)) T
+```
+
 ## forms_wasm.go
 
 源文件：[forms_wasm.go](../forms_wasm.go)
@@ -1093,6 +1174,8 @@ func (w *SliderWidget) OnChange(fn func(float64)) *SliderWidget
 type File struct {
 	Name, Type string
 	Size       int64
+
+	RelativePath string
 	// contains filtered or unexported fields
 }
 
@@ -1722,6 +1805,26 @@ func (w *Widget[T]) ScrollbarColors(thumb, track Color) T
 func (w *Widget[T]) ScrollbarHoverColor(color Color) T
 
 func (w *Widget[T]) ResetScrollbar() T
+```
+
+## storage_wasm.go
+
+源文件：[storage_wasm.go](../storage_wasm.go)
+
+```go
+var LocalStorage LocalStorageStore
+
+type LocalStorageStore struct{}
+
+func (LocalStorageStore) Set(key, value string) error
+
+func (LocalStorageStore) Get(key string) (string, bool)
+
+func (LocalStorageStore) Remove(key string) error
+
+func (LocalStorageStore) Clear() error
+
+func (LocalStorageStore) Keys() []string
 ```
 
 ## theme_wasm.go

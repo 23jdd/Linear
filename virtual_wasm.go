@@ -57,7 +57,7 @@ func (w *VirtualListWidget) Count() int                      { return w.count }
 func (w *VirtualListWidget) RenderedRange() (first, end int) { return w.first, w.end }
 func (w *VirtualListWidget) RenderedCount() int              { return len(w.rows) }
 func (w *VirtualListWidget) Refresh() *VirtualListWidget {
-	w.content.Clear()
+	clearComponentChildren(w.content)
 	clear(w.rows)
 	w.sync()
 	return w
@@ -85,6 +85,7 @@ func (w *VirtualListWidget) sync() {
 	w.first, w.end = first, end
 	for i, row := range w.rows {
 		if i < first || i >= end {
+			stopEditTree(row, true)
 			row.Remove()
 			delete(w.rows, i)
 		}

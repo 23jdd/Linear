@@ -82,7 +82,7 @@ func markTitle(el dom.Element, t string) dom.Element {
 func (w *ChartWidget) draw() {
 	p := w.props
 	m := buildChart(p)
-	w.node.Clear().Attr("data-lu-chart", string(m.Kind))
+	clearComponentChildren(w.node).Attr("data-lu-chart", string(m.Kind))
 	if p.Title != "" || p.Description != "" {
 		c := dom.Create("figcaption").Class("lu-chart-caption")
 		if p.Title != "" {

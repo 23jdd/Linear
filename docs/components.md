@@ -36,7 +36,8 @@ func main() {
 | [外观与实际尺寸](appearance.md) | LinearGradient、RadialGradient、Shadow、HoverStyle、PressedStyle、Bounds、ActualSize、OnSizeChanged |
 | [布局和自定义控件](layout.md) | Box、Flex、Row、Column、Stack、Grid、Container、Scroll、Spacer、Card、Header、Sidebar |
 | [基础控件和文字样式](basic.md) | Text、Label、Heading、RichText、Span、LineBreak、InlineImage、Link、RouteLink、Button、IconButton、Icon、Badge、Avatar、Separator、Skeleton、Kbd、Tooltip、ThemeToggle、Progress、Alert、EmptyState |
-| [表单控件](forms.md) | Input、Textbox、Textarea、DatePicker、NumberInput、Select、Combobox、Checkbox、Radio、RadioGroup、Switch、Slider、FileUpload、Form |
+| [表单控件](forms.md) | Input、Textbox、Textarea、DatePicker、NumberInput、Select、Combobox、Checkbox、Radio、RadioGroup、Switch、Slider、FileUpload、OpenFileDialog、OpenDirectoryDialog、Form |
+| [底层文本输入](edit.md) | Box.Edit、EditContext、IME、自定义文本编辑器 |
 | [数据和导航](data.md) | Table、DataGrid、List、Tree、Accordion、Tabs、Breadcrumb、Pagination、VirtualList |
 | [高级交互](interaction.md) | Dropdown、Popover、Dialog、Drawer、Toast、ToastRegion、ContextMenu、CommandPalette、Resizable |
 | [图形与媒体](graphics.md) | Image、Canvas、Chart、ClipPath |

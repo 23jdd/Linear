@@ -35,10 +35,10 @@ func (w *LayoutWidget) Add(items ...Component) *LayoutWidget {
 	return w
 }
 func (w *LayoutWidget) SetChildren(items ...Component) *LayoutWidget {
-	w.content.ReplaceChildren(children(items)...)
+	replaceComponentChildren(w.content, children(items)...)
 	return w
 }
-func (w *LayoutWidget) Clear() *LayoutWidget         { w.content.Clear(); return w }
+func (w *LayoutWidget) Clear() *LayoutWidget         { clearComponentChildren(w.content); return w }
 func (w *LayoutWidget) Gap(px float64) *LayoutWidget { w.node.Gap(Px(px)); return w }
 func (w *LayoutWidget) Columns(n int) *LayoutWidget  { w.node.GridCols(max(1, n)); return w }
 func (w *LayoutWidget) Wrap(v bool) *LayoutWidget {
@@ -131,10 +131,10 @@ func (w *CardWidget) Add(items ...Component) *CardWidget {
 	return w
 }
 func (w *CardWidget) SetChildren(items ...Component) *CardWidget {
-	w.body.ReplaceChildren(children(items)...)
+	replaceComponentChildren(w.body, children(items)...)
 	return w
 }
-func (w *CardWidget) Clear() *CardWidget { w.body.Clear(); return w }
+func (w *CardWidget) Clear() *CardWidget { clearComponentChildren(w.body); return w }
 
 type HeaderWidget struct {
 	*Widget[*HeaderWidget]
@@ -159,7 +159,7 @@ func (w *HeaderWidget) SetDescription(s string) *HeaderWidget {
 	return w
 }
 func (w *HeaderWidget) SetActions(items ...Component) *HeaderWidget {
-	w.actions.ReplaceChildren(children(items)...)
+	replaceComponentChildren(w.actions, children(items)...)
 	return w
 }
 
@@ -192,13 +192,13 @@ func (w *SidebarWidget) SetTitle(v string) *SidebarWidget {
 	return w
 }
 func (w *SidebarWidget) SetFooter(items ...Component) *SidebarWidget {
-	w.footer.ReplaceChildren(children(items)...)
+	replaceComponentChildren(w.footer, children(items)...)
 	return w
 }
 func (w *SidebarWidget) SetItems(items ...NavItem) *SidebarWidget {
 	w.items = append([]NavItem(nil), items...)
 	w.active = -1
-	w.nav.Clear()
+	clearComponentChildren(w.nav)
 	for i, item := range w.items {
 		b := dom.Button().Type("button").Class("lu-nav-item").Disabled(item.Disabled)
 		if item.Icon != "" {

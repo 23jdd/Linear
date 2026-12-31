@@ -148,6 +148,37 @@ ui.ResetThemePalette()
 ThemePalette 是全局配置，与 Light/Dark/System 模式独立。切换模式不会清除覆盖。ResetThemePalette 恢复内置调色板。若希望不同模式采用不同自定义颜色，由应用切换时显式更新调色板。
 控件级外观通过 [Widget 属性](widget.md) 修改；当前没有子树独立主题。图表系列配色由图表数据配置控制。
 
+## LocalStorage
+
+使用浏览器当前 Origin 的持久化字符串存储，不需要直接操作 DOM 或 JavaScript。
+
+```go
+if err := ui.LocalStorage.Set("theme", "dark"); err != nil {
+    ui.Toast(err.Error())
+}
+
+if value, ok := ui.LocalStorage.Get("theme"); ok {
+    ui.SetTheme(ui.Theme(value))
+}
+
+keys := ui.LocalStorage.Keys()
+fmt.Println(keys)
+
+_ = ui.LocalStorage.Remove("theme")
+// 注意：清除当前 Origin 的全部 LocalStorage 数据。
+_ = ui.LocalStorage.Clear()
+```
+
+| 方法 | 返回值 |
+|---|---|
+| `Set(key, value string)` | `error` |
+| `Get(key string)` | `(string, bool)`，空字符串可以是有效值 |
+| `Remove(key string)` | `error` |
+| `Clear()` | `error` |
+| `Keys()` | `[]string`（字典序） |
+
+数据按协议、域名和端口隔离，通常刷新或重新打开页面后仍保留。访问受限或超出配额时写操作返回错误；`Get` 返回 `("", false)`，`Keys` 返回 `nil`。不要在 LocalStorage 中存放密码、密钥等敏感数据。
+
 ## Router
 
 基于 URL 路径及浏览器历史记录的单出口路由。页面以普通 Go 函数创建。

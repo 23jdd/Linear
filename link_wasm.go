@@ -90,7 +90,7 @@ func (w *LinkWidget) Href() string {
 	return value
 }
 func (w *LinkWidget) SetText(text string) *LinkWidget {
-	w.node.Clear().Text(text)
+	clearComponentChildren(w.node).Text(text)
 	return w
 }
 func (w *LinkWidget) Text() string { return w.node.GetText() }
@@ -98,7 +98,7 @@ func (w *LinkWidget) Text() string { return w.node.GetText() }
 // SetChildren replaces the link's label with arbitrary non-interactive content.
 // Do not nest another link, button or input within an anchor.
 func (w *LinkWidget) SetChildren(items ...Component) *LinkWidget {
-	w.node.ReplaceChildren(children(items)...)
+	replaceComponentChildren(w.node, children(items)...)
 	return w
 }
 func (w *LinkWidget) NewTab(enabled bool) *LinkWidget {

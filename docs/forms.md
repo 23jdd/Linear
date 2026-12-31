@@ -194,6 +194,53 @@ SetEnabled(bool)、Clear()、Files() []File、OnChange(func([]File))。
 Accept 是浏览器文件选择过滤提示，不等于安全校验；用户仍应检查所选文件的类型与大小。
 FileUpload 只选择文件而不自动上传网络，读取大文件会消耗对应 WASM 内存。
 
+## OpenFileDialog / OpenDirectoryDialog
+
+不需要在界面创建 FileUpload 控件。直接在按钮事件中打开系统文件对话框：
+
+```go
+ui.Button("Open files").OnClick(func() {
+    ui.OpenFileDialog(ui.FileDialogOptions{
+        Multiple: true,
+        Accept: []string{".png", ".jpg", "application/pdf"},
+        OnCancel: func() { ui.Toast("Canceled") },
+        OnError: func(err error) { ui.Toast(err.Error()) },
+    }, func(files []ui.File) {
+        for _, file := range files {
+            fmt.Println(file.Name, file.Size)
+        }
+    })
+})
+
+ui.Button("Open folder").OnClick(func() {
+    ui.OpenDirectoryDialog(ui.DirectoryDialogOptions{}, func(dir ui.Directory) {
+        fmt.Println(dir.Name)
+        for _, file := range dir.Files {
+            fmt.Println(file.RelativePath)
+        }
+    })
+})
+```
+
+- `FileDialogOptions`：`Multiple`（默认 false）、`Accept`、可选的 `OnCancel` 和 `OnError`。
+- `DirectoryDialogOptions`：可选的 `OnCancel` 和 `OnError`。
+- 文件读取继续使用 `File.Read(func([]byte, error))`；选择文件不会自动上传或读取全部内容。
+- `Directory.Name` 为根目录名称，`Directory.Files` 为递归文件列表；`File.RelativePath` 不包含根目录名称，例如 `docs/readme.txt`。空子目录不返回。
+- 优先使用 `showOpenFilePicker` / `showDirectoryPicker`，API 不可用时使用临时隐藏的 `input[type=file]` / `webkitdirectory`。目录降级模式无法识别空目录；原生 API 被拒绝或取消时不会再次弹窗。
+- 必须直接在用户点击等操作的回调中调用；原生选择器需要浏览器安全上下文及用户激活。选择成功才调用结果回调。
+
+## OnDropFiles
+
+```go
+ui.Box(ui.Text("Drop files here")).
+    HeightPx(100).
+    OnDropFiles(func(files []ui.File) {
+        fmt.Println(len(files))
+    })
+```
+
+所有 Widget 均支持 `OnDropFiles(func([]File))`。它接收系统拖入的文件，阻止浏览器默认打开文件，并忽略非文件拖动。传入 `nil` 解除监听；拖入目录不递归展开。
+
 ## Form
 
 ```go

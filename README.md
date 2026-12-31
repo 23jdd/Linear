@@ -94,11 +94,11 @@ go run github.com/23jdd/Linear/cmd/linear .
 | --- | --- |
 | 布局 | Box、Flex、Row、Column、Stack、Grid、Container、Scroll、Spacer、Card、Header、Sidebar |
 | 基础 | Text、Label、Heading、RichText、Span、LineBreak、InlineImage、Link、RouteLink、Button、IconButton、Icon、Badge、Avatar、Separator、Skeleton、Kbd、Tooltip、Progress、Alert、EmptyState、ThemeToggle |
-| 输入 | Input、Textbox、Textarea、DatePicker、NumberInput、Select、Combobox、Checkbox、Radio、RadioGroup、Switch、Slider、FileUpload、Form |
+| 输入 | Input、Textbox、Textarea、DatePicker、NumberInput、Select、Combobox、Checkbox、Radio、RadioGroup、Switch、Slider、FileUpload、OpenFileDialog、OpenDirectoryDialog、Form |
 | 数据 | Table、DataGrid、List、Tree、Accordion、Tabs、Breadcrumb、Pagination、VirtualList |
 | 交互 | Dropdown、Popover、Dialog、Drawer、Toast、ToastRegion、ContextMenu、CommandPalette、Resizable |
 | 图形 | Image、Canvas、Chart（折线、面积、柱状、散点、饼图、环形图） |
-| 应用 | Router、主题、浏览器标题和图标、Open、DownLoad、键鼠与 Pointer 事件 |
+| 应用 | Router、主题、浏览器标题和图标、Open、DownLoad、LocalStorage、键鼠与 Pointer 事件 |
 
 ## 开发体验
 
@@ -153,10 +153,12 @@ ui.SetTheme(ui.Dark)
 | [Showcase](examples/showcase/main.go) | 完整组件、表单、图表、富文本和图标展示 |
 | [Custom widgets](examples/custom/main.go) | Box 自定义控件、定位与裁剪 |
 | [Custom Slider](examples/customslider/main.go) | 纯 Box 实现滑块和 RGB Color Picker |
+| [Easy Editor](examples/editor/main.go) | Box + Canvas 自定义文本、光标、选区和 IME |
 | [Advanced features](examples/features/main.go) | 虚拟列表、Canvas、事件、动画、路由和主题 |
 
 ```bash
 go run ./cmd/linear ./examples/customslider
+go run ./cmd/linear ./examples/editor
 go run ./cmd/linear ./examples/features
 ```
 
@@ -171,6 +173,7 @@ go run ./cmd/linear ./examples/features
 | [布局与自定义控件](docs/layout.md) | Box、Flex、Grid、定位与裁剪 |
 | [基础控件](docs/basic.md) | 文字、富文本、图标、按钮、链接 |
 | [表单控件](docs/forms.md) | 输入、选择、滑块、文件上传 |
+| [底层文本输入](docs/edit.md) | EditContext、IME、UTF-8 索引、自定义编辑器 |
 | [数据与导航](docs/data.md) | 表格、列表、树、标签页、虚拟列表 |
 | [交互组件](docs/interaction.md) | 弹窗、菜单、Toast、命令面板 |
 | [图形与媒体](docs/graphics.md) | Image、Canvas、Chart、ClipPath |

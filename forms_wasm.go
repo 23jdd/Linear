@@ -168,7 +168,7 @@ func selectField(label string, combo bool, options []Option) *SelectWidget {
 }
 func (w *SelectWidget) SetOptions(options ...Option) *SelectWidget {
 	previous := w.Value()
-	w.list.Clear()
+	clearComponentChildren(w.list)
 	for _, o := range options {
 		if w.combo && o.Disabled {
 			continue
@@ -270,7 +270,7 @@ func RadioGroup(label string, options ...Option) *RadioGroupWidget {
 }
 func (w *RadioGroupWidget) SetOptions(options ...Option) *RadioGroupWidget {
 	previous := w.Value()
-	w.body.Clear()
+	clearComponentChildren(w.body)
 	w.choices = nil
 	for _, o := range options {
 		c := Radio(o.Label).Name(w.name).SetValue(o.Value).SetEnabled(!o.Disabled)
@@ -398,7 +398,9 @@ func (w *SliderWidget) OnChange(fn func(float64)) *SliderWidget {
 type File struct {
 	Name, Type string
 	Size       int64
-	value      js.Value
+	// RelativePath is relative to the selected directory; empty for individual files.
+	RelativePath string
+	value        js.Value
 }
 
 func browserFile(v js.Value) File {
@@ -462,12 +464,7 @@ func (w *FileWidget) Required(v bool) *FileWidget   { w.control.Prop("required",
 func (w *FileWidget) SetEnabled(v bool) *FileWidget { w.control.Disabled(!v); return w }
 func (w *FileWidget) Clear() *FileWidget            { w.control.Value(""); return w }
 func (w *FileWidget) Files() []File {
-	list := w.control.GetProp("files")
-	result := make([]File, 0, list.Length())
-	for i := 0; i < list.Length(); i++ {
-		result = append(result, browserFile(list.Index(i)))
-	}
-	return result
+	return browserFiles(w.control.GetProp("files"))
 }
 func (w *FileWidget) OnChange(fn func([]File)) *FileWidget {
 	if fn == nil {
@@ -503,7 +500,7 @@ func (w *FormWidget) Add(items ...Component) *FormWidget {
 	return w
 }
 func (w *FormWidget) SetChildren(items ...Component) *FormWidget {
-	w.node.ReplaceChildren(children(items)...)
+	replaceComponentChildren(w.node, children(items)...)
 	return w
 }
 func (w *FormWidget) Values() FormValues {

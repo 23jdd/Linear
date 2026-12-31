@@ -30,6 +30,7 @@ func TestMain(m *testing.M) {
 		cancel()
 	}
 	mountedCancel = nil
+	stopEditTree(dom.Body(), true)
 	dom.Body().Dispose()
 	// The last test can finish within a browser callback that resumed Go.
 	// Allow that JavaScript call stack to unwind before exiting WASM.

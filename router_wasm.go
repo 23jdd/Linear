@@ -27,6 +27,8 @@ type RouterWidget struct {
 	routes []Route
 }
 
+var activeEditRouter *RouterWidget
+
 func CurrentLocation() Location {
 	l := dom.UseLocation().Get()
 	return Location{Href: l.Href, Path: l.Pathname, Search: l.Search, Hash: l.Hash, Query: l.Query()}
@@ -49,6 +51,10 @@ func Router(routes ...Route) *RouterWidget {
 	return w.SetRoutes(routes...)
 }
 func (w *RouterWidget) SetRoutes(routes ...Route) *RouterWidget {
+	if activeEditRouter != nil {
+		stopEditTree(activeEditRouter.node, false)
+	}
+	activeEditRouter = w
 	w.routes = append([]Route(nil), routes...)
 	native := make([]dom.Route, 0, len(routes)+1)
 	for _, r := range w.routes {
@@ -60,12 +66,16 @@ func (w *RouterWidget) SetRoutes(routes ...Route) *RouterWidget {
 			params, _ := dom.MatchRoute(r.Path, loc.Path)
 			child := r.View(RouteContext{Location: loc, Params: params})
 			if child == nil {
+				stopEditTree(w.node, false)
 				return div()
 			}
-			return child.element()
+			view := child.element()
+			stopEditTree(w.node, false, view)
+			return view
 		}})
 	}
 	native = append(native, dom.Route{Path: "/*linearNotFound", View: func() dom.Element {
+		stopEditTree(w.node, false)
 		return EmptyState("Page not found", "The requested page does not exist.").element()
 	}})
 	w.stop = dom.MountRoutes(w.node, native...)
@@ -76,6 +86,10 @@ func (w *RouterWidget) Replace(path string) error  { return ReplaceLocation(path
 func (w *RouterWidget) Location() Location         { return CurrentLocation() }
 func (w *RouterWidget) Close() {
 	if w.stop != nil {
+		stopEditTree(w.node, false)
+		if activeEditRouter == w {
+			activeEditRouter = nil
+		}
 		w.stop()
 		w.stop = nil
 	}

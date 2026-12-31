@@ -32,11 +32,11 @@ func (w *TableWidget) SetHeaders(headers ...string) *TableWidget {
 	for _, h := range headers {
 		row.Children(dom.Th().Attr("scope", "col").Text(h))
 	}
-	w.head.ReplaceChildren(row)
+	replaceComponentChildren(w.head, row)
 	return w
 }
 func (w *TableWidget) SetRows(rows ...[]string) *TableWidget {
-	w.body.Clear()
+	clearComponentChildren(w.body)
 	for _, row := range rows {
 		w.AddRow(row...)
 	}
@@ -112,7 +112,7 @@ func (w *DataGridWidget) Selectable(v bool) *DataGridWidget {
 	return w.SetRows(rows...)
 }
 func (w *DataGridWidget) renderHead() {
-	w.head.Clear()
+	clearComponentChildren(w.head)
 	tr := dom.Tr()
 	if w.selectable {
 		all := dom.Input().Type("checkbox").Attr("aria-label", "Select all rows")
@@ -166,7 +166,7 @@ func (w *DataGridWidget) SetRows(rows ...DataRow) *DataGridWidget {
 			}
 		}
 	}
-	w.body.Clear()
+	clearComponentChildren(w.body)
 	w.rows = nil
 	for _, r := range rows {
 		row := &gridRow{data: r, node: dom.Tr()}
@@ -317,7 +317,7 @@ func (w *ListWidget) SetItems(items ...ListItem) *ListWidget {
 			item.Trailing.element().Detach()
 		}
 	}
-	w.node.Clear()
+	clearComponentChildren(w.node)
 	for _, item := range items {
 		row := dom.Li().Class("lu-list-row")
 		if item.Active {
@@ -359,7 +359,7 @@ func Tree(nodes ...TreeNode) *TreeWidget {
 	return w.SetNodes(nodes...)
 }
 func (w *TreeWidget) SetNodes(nodes ...TreeNode) *TreeWidget {
-	w.node.ReplaceChildren(treeNodes(nodes))
+	replaceComponentChildren(w.node, treeNodes(nodes))
 	return w
 }
 func treeNodes(nodes []TreeNode) dom.Element {
@@ -415,7 +415,7 @@ func (w *AccordionWidget) SetItems(items ...AccordionItem) *AccordionWidget {
 			i.Content.element().Detach()
 		}
 	}
-	w.node.Clear()
+	clearComponentChildren(w.node)
 	w.items = nil
 	for _, i := range items {
 		d := dom.Details().Prop("open", i.Open)
@@ -479,7 +479,7 @@ func (w *TabsWidget) SetTabs(tabs ...Tab) *TabsWidget {
 			t.Content.element().Detach()
 		}
 	}
-	w.bar.Clear()
+	clearComponentChildren(w.bar)
 	for _, p := range w.panels {
 		p.Remove()
 	}
@@ -583,7 +583,7 @@ func Breadcrumb(items ...Crumb) *BreadcrumbWidget {
 	return w.SetItems(items...)
 }
 func (w *BreadcrumbWidget) SetItems(items ...Crumb) *BreadcrumbWidget {
-	w.node.Clear()
+	clearComponentChildren(w.node)
 	for i, item := range items {
 		if i > 0 {
 			w.node.Children(makeIcon(IconChevronRight))
@@ -632,7 +632,7 @@ func (w *PaginationWidget) choose(p int) {
 	}
 }
 func (w *PaginationWidget) render() {
-	w.node.Clear()
+	clearComponentChildren(w.node)
 	if w.total == 0 {
 		return
 	}

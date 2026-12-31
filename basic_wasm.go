@@ -64,7 +64,7 @@ func (w *ButtonWidget) Size(v Size) *ButtonWidget {
 	return w
 }
 func (w *ButtonWidget) Icon(v IconValue) *ButtonWidget {
-	w.icon.Clear()
+	clearComponentChildren(w.icon)
 	if v != "" {
 		w.icon.Children(makeIcon(v))
 		setHidden(w.icon, false)
@@ -249,7 +249,7 @@ func (w *AvatarWidget) SetImage(url string) *AvatarWidget {
 	if url == "" {
 		return w.SetName(w.name)
 	}
-	w.node.Clear().Children(dom.Image().Src(url).Attr("alt", ""))
+	clearComponentChildren(w.node).Children(dom.Image().Src(url).Attr("alt", ""))
 	return w
 }
 func (w *AvatarWidget) Size(v Size) *AvatarWidget {
@@ -341,7 +341,7 @@ func (w *AlertWidget) Tone(t Tone) *AlertWidget {
 	} else if t == Warning || t == Error {
 		name = IconWarning
 	}
-	w.icon.ReplaceChildren(makeIcon(name))
+	replaceComponentChildren(w.icon, makeIcon(name))
 	return w
 }
 
@@ -363,8 +363,11 @@ func EmptyState(title, description string) *EmptyWidget {
 }
 func (w *EmptyWidget) SetTitle(v string) *EmptyWidget       { w.title.Text(v); return w }
 func (w *EmptyWidget) SetDescription(v string) *EmptyWidget { w.description.Text(v); return w }
-func (w *EmptyWidget) Icon(v IconValue) *EmptyWidget        { w.icon.ReplaceChildren(makeIcon(v)); return w }
+func (w *EmptyWidget) Icon(v IconValue) *EmptyWidget {
+	replaceComponentChildren(w.icon, makeIcon(v))
+	return w
+}
 func (w *EmptyWidget) Actions(c ...Component) *EmptyWidget {
-	w.actions.ReplaceChildren(children(c)...)
+	replaceComponentChildren(w.actions, children(c)...)
 	return w
 }

@@ -8,7 +8,9 @@ import "github.com/23jdd/dom"
 // Normal children participate in flow; children with At use local coordinates.
 type BoxWidget struct {
 	*Widget[*BoxWidget]
-	clipped bool
+	clipped       bool
+	editor        *editSession
+	editCallbacks editCallbacks
 }
 
 // Box creates a transparent, borderless rectangle. It does not force a layout.
@@ -25,13 +27,35 @@ func (w *BoxWidget) Add(items ...Component) *BoxWidget {
 }
 
 func (w *BoxWidget) SetChildren(items ...Component) *BoxWidget {
-	w.node.ReplaceChildren(children(items)...)
+	nodes := children(items)
+	if w.editor != nil && !w.editor.native {
+		// Do not detach the focused textarea while re-rendering visual children:
+		// doing so would interrupt composition and lose keyboard focus.
+		proxy := dom.Wrap(w.editor.target)
+		stopEditTree(w.node, false, nodes...)
+		for _, child := range nodes {
+			w.node.JSValue().Call("insertBefore", child.JSValue(), proxy.JSValue())
+		}
+		for _, child := range w.node.ChildNodes() {
+			keep := child.JSValue().Equal(proxy.JSValue())
+			for _, node := range nodes {
+				if child.JSValue().Equal(node.JSValue()) {
+					keep = true
+					break
+				}
+			}
+			if !keep {
+				child.Remove()
+			}
+		}
+		return w
+	}
+	replaceComponentChildren(w.node, nodes...)
 	return w
 }
 
 func (w *BoxWidget) Clear() *BoxWidget {
-	w.node.Clear()
-	return w
+	return w.SetChildren()
 }
 
 // Clip hides portions of child widgets outside the box, including at rounded corners.
