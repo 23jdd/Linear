@@ -299,7 +299,7 @@ func (w *DataGridWidget) OnSort(fn func(int, bool)) *DataGridWidget { w.sortChan
 
 type ListItem struct {
 	Title, Description string
-	Icon               IconName
+	Icon               IconValue
 	Active             bool
 	OnClick            func()
 	Trailing           Component
@@ -346,7 +346,7 @@ func (w *ListWidget) SetItems(items ...ListItem) *ListWidget {
 
 type TreeNode struct {
 	Label            string
-	Icon             IconName
+	Icon             IconValue
 	Expanded, Active bool
 	Children         []TreeNode
 	OnClick          func()

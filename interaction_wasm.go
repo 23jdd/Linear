@@ -13,7 +13,7 @@ import (
 
 type MenuItem struct {
 	Label            string
-	Icon             IconName
+	Icon             IconValue
 	Disabled, Danger bool
 	OnClick          func()
 }
@@ -300,7 +300,7 @@ func (w *ContextMenuWidget) openAt(x, y float64) {
 
 type CommandItem struct {
 	Label, Description, Keywords string
-	Icon                         IconName
+	Icon                         IconValue
 	Disabled                     bool
 	OnClick                      func()
 }

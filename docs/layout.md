@@ -109,7 +109,7 @@ sidebar := ui.Sidebar("Workspace",
 | HeaderWidget | SetTitle(string)、SetDescription(string)、SetActions(...Component) |
 | SidebarWidget | SetTitle(string)、SetItems(...NavItem)、SetFooter(...Component)、SetActive(index int) |
 
-NavItem 字段：Label string、Icon IconName、Active bool、Disabled bool、OnClick func()。
+NavItem 字段：Label string、Icon IconValue、Active bool、Disabled bool、OnClick func()。
 SetActive 使用从 0 开始的索引，无效索引清除活动状态；它只负责导航外观，不会自动进行路由跳转。
 
 ## Box

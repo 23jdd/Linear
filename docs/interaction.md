@@ -14,7 +14,7 @@ menu := ui.Dropdown("操作",
 ).AlignEnd(true)
 ```
 
-MenuItem 字段：Label (string)、Icon (IconName)、Disabled、Danger (bool)、OnClick (func())。
+MenuItem 字段：Label (string)、Icon (IconValue)、Disabled、Danger (bool)、OnClick (func())。
 
 | 方法 | 说明 |
 |---|---|
@@ -142,7 +142,7 @@ ui.Run(ui.Column(
 ))
 ```
 
-CommandItem 字段：Label、Description、Keywords (string)、Icon (IconName)、Disabled (bool)、OnClick (func())。
+CommandItem 字段：Label、Description、Keywords (string)、Icon (IconValue)、Disabled (bool)、OnClick (func())。
 
 | 方法 | 说明 |
 |---|---|

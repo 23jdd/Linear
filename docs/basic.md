@@ -166,7 +166,9 @@ button.SetLoading(false).SetEnabled(false)
 |---|---|
 | SetText(string)、Text() string | 更新/读取按钮文字 |
 | Variant(Variant)、Size(Size) | 视觉样式 |
-| Icon(IconName) | 设置图标；空值去除图标 |
+| Icon(IconValue) | 设置内置或自定义图标；空值去除图标 |
+| IconSource(string) | 通过图片 URL 设置图标；空地址清除图标 |
+| IconBytes(ImageFormat, []byte) | 通过嵌入图片字节设置图标；空数据清除图标 |
 | SetEnabled(bool) | 禁用/启用 |
 | SetLoading(bool) | 显示加载指示器并禁用，结束后恢复启用设定 |
 | Submit() | 设为 Form 的提交按钮 |
@@ -182,8 +184,37 @@ IconButton 的第二个参数是可访问名称/提示文字，不是按钮中�
 ui.Icon(ui.IconSettings).Color(ui.RGB(0x6366F1)).WidthPx(20).HeightPx(20)
 ```
 
-基于内置 SVG 图标的 Widget。支持统一尺寸、颜色、事件等通用属性。
-目前图标集合为上面的 IconName 常量；任意图片使用 Image，复杂矢量绘制可使用 Canvas。
+Icon 支持内置 SVG 图标和自定义图片。所有带 Icon 字段或 Icon 方法的组件统一接受 `IconValue`；它与原有 `IconName` 完全兼容。
+
+```go
+// 同一个图标值可在任意组件、任意数量的条目中复用。
+settings := ui.IconSource("/icons/settings.svg")
+ui.Icon(settings).WidthPx(24).HeightPx(24)
+ui.Button("设置").Icon(settings)
+ui.IconButton(settings, "设置")
+ui.List(ui.ListItem{Title: "设置", Icon: settings})
+ui.Tree(ui.TreeNode{Label: "设置", Icon: settings})
+ui.Sidebar("导航", ui.NavItem{Label: "设置", Icon: settings})
+ui.Dropdown("操作", ui.MenuItem{Label: "设置", Icon: settings})
+ui.CommandPalette(ui.CommandItem{Label: "设置", Icon: settings})
+```
+
+也可以通过 `go:embed` 将 SVG、PNG 等图片直接嵌入 WASM：
+
+```go
+// 在 Go 源码顶部声明，并导入 _ "embed"。
+//go:embed icons/settings.svg
+var settingsSVG []byte
+```
+
+```go
+custom := ui.IconBytes(ui.ImageSVG, settingsSVG)
+ui.Button("设置").Icon(custom)
+ui.Button("设置").IconBytes(ui.ImageSVG, settingsSVG)
+ui.Button("设置").IconSource("/icons/settings.svg")
+```
+
+`IconSource` 支持浏览器可访问的相对路径、绝对 URL 和 data URL；`IconBytes` 支持 ImageFormat 中的全部格式。图标值不是 Widget，可以安全地在多处使用；每次渲染会创建独立的节点。自定义图标默认 16 × 16 px，保持原始比例。内置 SVG 使用当前文字颜色，而自定义图片保留自身颜色，不会随主题自动着色。任意尺寸的普通图片使用 Image。
 
 ## Badge
 
@@ -261,7 +292,7 @@ empty := ui.EmptyState("No issues", "Create your first issue").
     Actions(ui.Button("New issue").OnClick(func() { ui.Toast("Create") }))
 ```
 
-专用方法：SetTitle(string)、SetDescription(string)、Icon(IconName)、Actions(...Component)。
+专用方法：SetTitle(string)、SetDescription(string)、Icon(IconValue)、Actions(...Component)。
 Actions 会替换之前的操作区域。可与数据表或列表通过 SetVisible/SetChildren 显式切换。
 
 图片与绘制控件见 [Image、Canvas 和 Chart](graphics.md)。

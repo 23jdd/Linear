@@ -81,7 +81,12 @@ const (
 	URL       InputType = "url"
 )
 
+// IconName is the original named icon type. It also carries reusable custom icons.
 type IconName string
+
+// IconValue represents a built-in icon or a custom image created by IconSource
+// or IconBytes. It is an alias for IconName to preserve existing Go APIs.
+type IconValue = IconName
 
 const (
 	IconPlus         IconName = "plus"

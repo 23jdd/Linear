@@ -45,7 +45,7 @@ func Button(text string) *ButtonWidget {
 	w.Widget = widget(root, w)
 	return w
 }
-func IconButton(name IconName, label string) *ButtonWidget {
+func IconButton(name IconValue, label string) *ButtonWidget {
 	w := Button("").Variant(Ghost).Icon(name)
 	w.node.Class("lu-icon-button").Attr("aria-label", label).Attr("title", label)
 	setHidden(w.label, true)
@@ -63,7 +63,7 @@ func (w *ButtonWidget) Size(v Size) *ButtonWidget {
 	w.size = v
 	return w
 }
-func (w *ButtonWidget) Icon(v IconName) *ButtonWidget {
+func (w *ButtonWidget) Icon(v IconValue) *ButtonWidget {
 	w.icon.Clear()
 	if v != "" {
 		w.icon.Children(makeIcon(v))
@@ -73,6 +73,18 @@ func (w *ButtonWidget) Icon(v IconName) *ButtonWidget {
 	}
 	return w
 }
+
+// IconSource sets the button icon from a browser-accessible image URL.
+// An empty source removes the icon.
+func (w *ButtonWidget) IconSource(source string) *ButtonWidget {
+	return w.Icon(IconSource(source))
+}
+
+// IconBytes sets the button icon from image bytes. Empty data removes it.
+func (w *ButtonWidget) IconBytes(format ImageFormat, data []byte) *ButtonWidget {
+	return w.Icon(IconBytes(format, data))
+}
+
 func (w *ButtonWidget) SetEnabled(v bool) *ButtonWidget {
 	w.enabled = v
 	w.node.Disabled(!v || w.loading)
@@ -89,12 +101,41 @@ func (w *ButtonWidget) Click() *ButtonWidget  { w.node.Click(); return w }
 
 type IconWidget struct{ *Widget[*IconWidget] }
 
-func Icon(name IconName) *IconWidget {
+// Icon renders a built-in or custom image icon as a stand-alone widget.
+func Icon(name IconValue) *IconWidget {
 	w := &IconWidget{}
 	w.Widget = widget(makeIcon(name), w)
 	return w
 }
-func makeIcon(name IconName) dom.Element {
+
+// Custom icons use a private tag in the existing string-backed value, so the
+// same immutable value can be copied into any item and rendered independently.
+// No global registry or Component ownership is needed.
+const iconSourcePrefix = "\x00linear-image:"
+
+// IconSource creates a reusable icon value from a URL (including data URLs).
+// An empty source returns an empty icon value.
+func IconSource(source string) IconValue {
+	if source == "" {
+		return ""
+	}
+	return IconValue(iconSourcePrefix + source)
+}
+
+// IconBytes creates a reusable icon value from embedded SVG, PNG or other
+// supported image bytes. The input is encoded immediately and can be reused.
+func IconBytes(format ImageFormat, data []byte) IconValue {
+	if len(data) == 0 {
+		return ""
+	}
+	return IconSource(imageDataURL(format, data))
+}
+
+func makeIcon(name IconValue) dom.Element {
+	if source, ok := strings.CutPrefix(string(name), iconSourcePrefix); ok {
+		return dom.Image().Class("lu-icon").Attr("width", "16").Attr("height", "16").
+			Attr("alt", "").Attr("aria-hidden", "true").ObjectContain().Src(source)
+	}
 	s := dom.Svg().Class("lu-icon").Attr("width", "16").Attr("height", "16").Attr("viewBox", "0 0 24 24").Attr("fill", "none").Attr("stroke", "currentColor").Attr("stroke-width", "1.7").Attr("stroke-linecap", "round").Attr("stroke-linejoin", "round").Attr("aria-hidden", "true")
 	path := func(d string) { s.Children(dom.Path().Attr("d", d)) }
 	circle := func(x, y, r int) {
@@ -322,7 +363,7 @@ func EmptyState(title, description string) *EmptyWidget {
 }
 func (w *EmptyWidget) SetTitle(v string) *EmptyWidget       { w.title.Text(v); return w }
 func (w *EmptyWidget) SetDescription(v string) *EmptyWidget { w.description.Text(v); return w }
-func (w *EmptyWidget) Icon(v IconName) *EmptyWidget         { w.icon.ReplaceChildren(makeIcon(v)); return w }
+func (w *EmptyWidget) Icon(v IconValue) *EmptyWidget        { w.icon.ReplaceChildren(makeIcon(v)); return w }
 func (w *EmptyWidget) Actions(c ...Component) *EmptyWidget {
 	w.actions.ReplaceChildren(children(c)...)
 	return w

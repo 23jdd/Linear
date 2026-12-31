@@ -86,7 +86,7 @@ list := ui.List(
 list.SetItems(ui.ListItem{Title: "新项目"})
 ```
 
-ListItem 字段：Title、Description、Icon (IconName)、Active、OnClick (func())、Trailing (Component)。
+ListItem 字段：Title、Description、Icon (IconValue)、Active、OnClick (func())、Trailing (Component)。Icon 支持内置图标、`IconSource` 和 `IconBytes`，见 [图标](basic.md#icon)。
 
 `List(items ...ListItem)` 创建列表；`SetItems(items ...ListItem)` 替换列表。Active 由应用控制，不是自动选择状态。
 
@@ -104,7 +104,7 @@ tree := ui.Tree(ui.TreeNode{
 })
 ```
 
-TreeNode 字段：Label、Icon (IconName)、Expanded、Active、Children ([]TreeNode)、OnClick (func())。
+TreeNode 字段：Label、Icon (IconValue)、Expanded、Active、Children ([]TreeNode)、OnClick (func())。
 
 构造 `Tree(nodes ...TreeNode)`；通过 `SetNodes(nodes ...TreeNode)` 替换树。Children 可递归嵌套；Expanded 为初始展开状态。
 

@@ -40,6 +40,7 @@ func main() {
 	// Inline assets are embedded, so the showcase has no external image
 	// dependency and works with the development server's SPA fallback.
 	inlineLogo := []byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#6366f1"/><path d="M7 6h3v10h7v3H7z" fill="#fff"/></svg>`)
+	customIcon := ui.IconBytes(ui.ImageSVG, inlineLogo)
 	richCount := 0
 	richValue := ui.Span("0").Color("#00ADD8").Bold(true)
 	richRoute := ui.Router(
@@ -64,6 +65,10 @@ func main() {
 			ui.Span("  /  Monospace").Font(ui.FontMono),
 		),
 		ui.Separator(),
+		ui.Row(
+			ui.Button("Custom icon").Icon(customIcon).Variant(ui.Secondary),
+			ui.IconButton(customIcon, "Custom icon"),
+		).Gap(8),
 		ui.RichText(ui.Span("Live span: "), richValue).FontSize(20),
 		ui.Row(
 			ui.Button("Increase").OnClick(func() {
@@ -121,7 +126,7 @@ func main() {
 	).Gap(12))
 	data := ui.Card("Data and navigation", ui.Stack(
 		grid, ui.Table("Name", "Role").SetRows([]string{"Alex", "Owner"}, []string{"Taylor", "Member"}),
-		ui.List(ui.ListItem{Title: "Inbox", Icon: ui.IconBox, Description: "5 new issues", OnClick: func() { notify("Inbox") }}, ui.ListItem{Title: "Projects", Icon: ui.IconGrid}),
+		ui.List(ui.ListItem{Title: "Inbox", Icon: ui.IconBox, Description: "5 new issues", OnClick: func() { notify("Inbox") }}, ui.ListItem{Title: "Projects", Icon: customIcon}),
 		ui.Tree(ui.TreeNode{Label: "Workspace", Expanded: true, Children: []ui.TreeNode{{Label: "Issues"}, {Label: "Roadmap"}}}),
 		ui.Accordion(ui.AccordionItem{Title: "Settings", Content: ui.Text("Configuration"), Open: true}, ui.AccordionItem{Title: "Help", Content: ui.Text("Documentation")}).Exclusive(true),
 		ui.Tabs(ui.Tab{Label: "Overview", Content: ui.Text("Overview")}, ui.Tab{Label: "Activity", Content: ui.Text("Activity")}),

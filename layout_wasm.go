@@ -165,7 +165,7 @@ func (w *HeaderWidget) SetActions(items ...Component) *HeaderWidget {
 
 type NavItem struct {
 	Label            string
-	Icon             IconName
+	Icon             IconValue
 	Active, Disabled bool
 	OnClick          func()
 }

@@ -237,7 +237,7 @@ type ButtonWidget struct {
 
 func Button(text string) *ButtonWidget
 
-func IconButton(name IconName, label string) *ButtonWidget
+func IconButton(name IconValue, label string) *ButtonWidget
 
 func (w *ButtonWidget) SetText(text string) *ButtonWidget
 
@@ -247,7 +247,11 @@ func (w *ButtonWidget) Variant(v Variant) *ButtonWidget
 
 func (w *ButtonWidget) Size(v Size) *ButtonWidget
 
-func (w *ButtonWidget) Icon(v IconName) *ButtonWidget
+func (w *ButtonWidget) Icon(v IconValue) *ButtonWidget
+
+func (w *ButtonWidget) IconSource(source string) *ButtonWidget
+
+func (w *ButtonWidget) IconBytes(format ImageFormat, data []byte) *ButtonWidget
 
 func (w *ButtonWidget) SetEnabled(v bool) *ButtonWidget
 
@@ -259,7 +263,11 @@ func (w *ButtonWidget) Click() *ButtonWidget
 
 type IconWidget struct{ *Widget[*IconWidget] }
 
-func Icon(name IconName) *IconWidget
+func Icon(name IconValue) *IconWidget
+
+func IconSource(source string) IconValue
+
+func IconBytes(format ImageFormat, data []byte) IconValue
 
 type BadgeWidget struct {
 	*Widget[*BadgeWidget]
@@ -340,7 +348,7 @@ func (w *EmptyWidget) SetTitle(v string) *EmptyWidget
 
 func (w *EmptyWidget) SetDescription(v string) *EmptyWidget
 
-func (w *EmptyWidget) Icon(v IconName) *EmptyWidget
+func (w *EmptyWidget) Icon(v IconValue) *EmptyWidget
 
 func (w *EmptyWidget) Actions(c ...Component) *EmptyWidget
 ```
@@ -812,7 +820,7 @@ func (w *DataGridWidget) OnSort(fn func(int, bool)) *DataGridWidget
 
 type ListItem struct {
 	Title, Description string
-	Icon               IconName
+	Icon               IconValue
 	Active             bool
 	OnClick            func()
 	Trailing           Component
@@ -826,7 +834,7 @@ func (w *ListWidget) SetItems(items ...ListItem) *ListWidget
 
 type TreeNode struct {
 	Label            string
-	Icon             IconName
+	Icon             IconValue
 	Expanded, Active bool
 	Children         []TreeNode
 	OnClick          func()
@@ -1324,7 +1332,7 @@ func (w *Widget[T]) OnBlur(fn func()) T
 ```go
 type MenuItem struct {
 	Label            string
-	Icon             IconName
+	Icon             IconValue
 	Disabled, Danger bool
 	OnClick          func()
 }
@@ -1411,7 +1419,7 @@ func (w *ContextMenuWidget) Close() *ContextMenuWidget
 
 type CommandItem struct {
 	Label, Description, Keywords string
-	Icon                         IconName
+	Icon                         IconValue
 	Disabled                     bool
 	OnClick                      func()
 }
@@ -1525,7 +1533,7 @@ func (w *HeaderWidget) SetActions(items ...Component) *HeaderWidget
 
 type NavItem struct {
 	Label            string
-	Icon             IconName
+	Icon             IconValue
 	Active, Disabled bool
 	OnClick          func()
 }
@@ -1903,6 +1911,8 @@ const (
 )
 
 type IconName string
+
+type IconValue = IconName
 
 const (
 	IconPlus         IconName = "plus"
