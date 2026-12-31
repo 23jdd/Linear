@@ -40,6 +40,41 @@ func linkURL(href string) (target js.Value, valid bool) {
 	}
 }
 
+// Open opens a browser URL in a new tab or window, without exposing the
+// application through window.opener. Call directly from a user event to
+// avoid popup blockers. Executable and unsupported URL schemes are rejected.
+func Open(href string) {
+	target, valid := linkURL(href)
+	if !valid || strings.TrimSpace(href) == "" {
+		panic("ui: invalid or unsupported open URL")
+	}
+	js.Global().Call("open", target.Get("href").String(), "_blank", "noopener,noreferrer")
+}
+
+// DownLoad asks the browser to download a URL without loading its contents
+// into Go WASM memory. Supports HTTP(S), relative and blob URLs. Cross-origin
+// downloads require the server to send a Content-Disposition: attachment
+// response; otherwise the resource may open in a new tab.
+func DownLoad(href string) {
+	target, valid := linkURL(href)
+	if !valid || strings.TrimSpace(href) == "" {
+		panic("ui: invalid or unsupported download URL")
+	}
+	protocol := target.Get("protocol").String()
+	if protocol != "http:" && protocol != "https:" && protocol != "blob:" {
+		panic("ui: unsupported download URL scheme")
+	}
+	anchor := dom.A().Href(target.Get("href").String()).Attr("download", "").Attr("hidden", "")
+	// A cross-origin server may ignore the download hint. Keep the application
+	// running by opening that fallback navigation in a separate tab.
+	if target.Get("origin").String() != js.Global().Get("location").Get("origin").String() {
+		anchor.Attr("target", "_blank").Attr("rel", "noopener noreferrer")
+	}
+	dom.Body().Children(anchor)
+	defer anchor.Remove()
+	anchor.Click()
+}
+
 // SetHref accepts relative paths, fragments and http(s), mailto, tel or blob
 // URLs. Executable and unsupported URL schemes are rejected.
 func (w *LinkWidget) SetHref(href string) *LinkWidget {

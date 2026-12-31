@@ -62,6 +62,28 @@ func main() {
 
 推荐 PNG、SVG 或 ICO。SetIcon("") 不会删除 Apple touch icon，也不能控制浏览器自己的默认图标。标题和图标在 WASM 启动后设置。
 
+## 打开网页和下载文件
+
+```go
+ui.Row(
+    ui.Button("下载报告").OnClick(func() {
+        ui.DownLoad("/api/report.pdf")
+    }),
+    ui.Button("打开文档").OnClick(func() {
+        ui.Open("https://go.dev/doc/")
+    }),
+)
+```
+
+| 函数 | 说明 |
+|---|---|
+| `DownLoad(href string)` | 请求浏览器原生下载，支持同源相对路径、HTTP(S) 和 blob URL，不将整个文件加载到 WASM 内存 |
+| `Open(href string)` | 在新标签页或窗口打开 URL；支持相对路径、HTTP(S)、mailto、tel 和 blob URL |
+
+直接在 `OnClick` 等用户事件中调用，避免被浏览器的弹窗或下载策略拦截。无效或不支持的 URL 会触发 panic，与 Link 的行为一致。
+同源文件使用原生下载属性；跨域时服务器应返回 `Content-Disposition: attachment`，否则目标可能在新标签页打开。这两个函数不返回文件内容或下载成功状态。
+应用内部无刷新导航仍应使用 `Navigate` 或 `RouteLink`。
+
 ## 主题模式
 
 ```go

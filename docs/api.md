@@ -1557,6 +1557,10 @@ func Link(text, href string) *LinkWidget
 
 func RouteLink(text, href string) *LinkWidget
 
+func Open(href string)
+
+func DownLoad(href string)
+
 func (w *LinkWidget) SetHref(href string) *LinkWidget
 
 func (w *LinkWidget) Href() string
