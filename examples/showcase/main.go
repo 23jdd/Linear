@@ -10,142 +10,196 @@ import (
 	ui "github.com/23jdd/Linear"
 )
 
+// The overview is intentionally laid out as a single document, rather than a
+// collection of independently scrolling columns. It fits a desktop screenshot
+// while retaining ordinary, interactive Linear components.
 func main() {
-	ui.SetTitle("Linear UI — Components")
-	count := 0
-	counter := ui.Text("0").FontSize(30).Bold()
-	status := ui.Text("Ready").Muted()
-	name := ui.Input("Name").Placeholder("Type your name").OnInput(func(s string) { status.SetText("Hello, " + s) })
-	kinds := []ui.Option{{Value: "design", Label: "Design"}, {Value: "engineering", Label: "Engineering"}, {Value: "ops", Label: "Operations"}}
-	notify := func(s string) { status.SetText(s); ui.Toast(s) }
-	dialog := ui.Dialog("New project", ui.Input("Project name").Placeholder("My project")).SetDescription("Create a new workspace.").Confirm("Create", func() { notify("Project created") })
-	drawer := ui.Drawer("Details", ui.Text("An imperative drawer."), ui.Switch("Notifications").SetChecked(true))
-	commands := ui.CommandPalette(ui.CommandItem{Label: "Create project", Icon: ui.IconPlus, OnClick: func() { dialog.Open() }}, ui.CommandItem{Label: "Toggle theme", OnClick: ui.ToggleTheme}).Shortcut(true)
-	progress := ui.Progress(62).Label("Completion").Tone(ui.Accent)
-	slider := ui.Slider("Progress").Range(0, 100).SetValue(62).OnChange(func(v float64) { progress.SetValue(int(v)) })
-	grid := ui.DataGrid(ui.DataColumn{Label: "Issue", Sortable: true}, ui.DataColumn{Label: "Status"}, ui.DataColumn{Label: "Points", Sortable: true, Numeric: true}).Selectable(true).SetRows(
-		ui.DataRow{ID: "1", Cells: []ui.DataCell{{Value: "LIN-01"}, {Value: "Active", Content: ui.Badge("Active").Tone(ui.Success)}, {Value: "3"}}},
-		ui.DataRow{ID: "2", Cells: []ui.DataCell{{Value: "LIN-02"}, {Value: "Review", Content: ui.Badge("Review").Tone(ui.Warning)}, {Value: "5"}}},
-	).OnSelectionChange(func(ids []string) { status.SetText(fmt.Sprintf("%d selected", len(ids))) })
-	line := ui.Chart(ui.ChartLine).SetData(ui.ChartProps{Kind: ui.ChartLine, Title: "Issue activity", Labels: []string{"Mon", "Tue", "Wed", "Thu", "Fri"}, Series: []ui.ChartSeries{{Name: "Created", Values: []float64{4, 7, 5, 9, 11}}, {Name: "Resolved", Values: []float64{2, 4, 6, 5, 9}}}})
-	basic := ui.Card("Basics", ui.Stack(
-		ui.Heading("Workspace"), ui.Label("Status"), ui.Row(ui.Icon(ui.IconGrid), ui.Avatar("Lina Quinn"), ui.Badge("Active").Tone(ui.Success).Dot(true), ui.Kbd("Ctrl K")).Align(ui.AlignCenter).Gap(8),
-		ui.Box(
-			ui.Box().WidthPx(72).HeightPx(72).Radius(36).Background(ui.RGB(0x6366F1)).At(82, -20),
-			ui.Text("Custom Box").Bold().At(12, 12),
-		).WidthPx(144).HeightPx(56).Radius(10).Border(1, ui.RGB(0x80849B)).Clip(true),
-		ui.Row(ui.Button("Primary"), ui.Button("Secondary").Variant(ui.Secondary), ui.Button("Ghost").Variant(ui.Ghost), ui.IconButton(ui.IconPlus, "Add"), ui.Tooltip("Save changes", ui.Button("Save").Variant(ui.Outline))).Gap(8).Wrap(true),
-		ui.Separator(), ui.Skeleton().WidthPx(180).HeightPx(16), ui.Alert("All systems operational", "Direct, typed updates.").Tone(ui.Success), ui.EmptyState("No issues", "Create a new issue.").Actions(ui.Button("Create").OnClick(func() { dialog.Open() })),
-	).Gap(12))
-	// Inline assets are embedded, so the showcase has no external image
-	// dependency and works with the development server's SPA fallback.
-	inlineLogo := []byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#6366f1"/><path d="M7 6h3v10h7v3H7z" fill="#fff"/></svg>`)
-	customIcon := ui.IconBytes(ui.ImageSVG, inlineLogo)
-	richCount := 0
-	richValue := ui.Span("0").Color("#00ADD8").Bold(true)
-	richRoute := ui.Router(
-		ui.Route{Path: "/", View: func(ui.RouteContext) ui.Component { return ui.Text("Overview").Muted() }},
-		ui.Route{Path: "/showcase/details", View: func(ui.RouteContext) ui.Component { return ui.Text("Details").Muted() }},
-	)
-	rich := ui.Card("Rich text & links", ui.Column(
-		ui.RichText(
-			ui.Span("Hello "),
-			ui.Span("World").Bold(true),
-			ui.Span(" Go").Color("#00ADD8"),
-			ui.Span(" WASM").Italic(true),
-			ui.LineBreak(),
-			ui.InlineImageBytes(ui.ImageSVG, inlineLogo).Alt("Linear").WidthPx(18).HeightPx(18),
-			ui.Span("  Inline image and "),
-			ui.Link("Go docs", "https://go.dev/doc/").NewTab(true),
-		).FontSize(18).LineHeight(1.6),
-		ui.RichText(
-			ui.Span("Underlined").Underline(true),
-			ui.Span("  /  "),
-			ui.Span("Strikethrough").StrikeThrough(true),
-			ui.Span("  /  Monospace").Font(ui.FontMono),
-		),
-		ui.Separator(),
-		ui.Row(
-			ui.Button("Custom icon").Icon(customIcon).Variant(ui.Secondary),
-			ui.IconButton(customIcon, "Custom icon"),
-		).Gap(8),
-		ui.RichText(ui.Span("Live span: "), richValue).FontSize(20),
-		ui.Row(
-			ui.Button("Increase").OnClick(func() {
-				richCount++
-				richValue.SetText(strconv.Itoa(richCount))
-			}),
-			ui.Button("Reset").Variant(ui.Secondary).OnClick(func() {
-				richCount = 0
-				richValue.SetText("0")
-			}),
-		).Gap(8),
-		ui.Separator(),
-		ui.RichText(
-			ui.RouteLink("Overview", "/"),
-			ui.Span("  /  "),
-			ui.RouteLink("Details", "/showcase/details"),
-		),
-		richRoute,
-	).Gap(12))
+	ui.SetTitle("Linear UI - Component showcase")
+	ui.SetTheme(ui.Dark)
 
-	gradient := ui.Box(ui.Text("Hover & press").At(16, 16)).
-		FillWidth().HeightPx(88).Radius(10).Color(ui.RGB(0xFFFFFF)).
-		BackgroundGradient(ui.LinearGradient(120,
-			ui.Stop(ui.RGB(0x4F46E5)), ui.Stop(ui.RGB(0xA855F7)))).
-		Shadow(ui.BoxShadow{OffsetY: ui.Px(5), Blur: ui.Px(15), Color: ui.RGBA(0x00000038)}).
-		PointerCursor(true).
-		Transition(150*time.Millisecond, ui.TransitionScale, ui.TransitionShadow).
-		HoverStyle(ui.Style().Scale(1.02).Shadow(ui.BoxShadow{
-			OffsetY: ui.Px(7), Blur: ui.Px(20), Color: ui.RGBA(0x6366F160),
-		})).
-		PressedStyle(ui.Style().Scale(0.96))
-	geometry := ui.Text("Waiting for layout...").Muted()
-	gradient.OnSizeChanged(func(size ui.LayoutSize) {
-		geometry.SetText(fmt.Sprintf("Layout: %.1f × %.1f px", size.Width, size.Height))
+	var count int
+	counter := ui.Text("0").Bold().FontSize(17)
+	status := ui.Text("Ready").Muted().FontSize(12)
+	notify := func(s string) { status.SetText(s); ui.Toast(s) }
+	button := func(label string, fn func()) *ui.ButtonWidget {
+		return ui.Button(label).Size(ui.Small).Variant(ui.Secondary).OnClick(fn)
+	}
+	stack := func(items ...ui.Component) *ui.LayoutWidget { return ui.Column(items...).Gap(6) }
+	section := func(title string, items ...ui.Component) *ui.CardWidget {
+		return ui.Card("", ui.Column(ui.Text(title).Bold().FontSize(14), stack(items...)).Gap(8))
+	}
+
+	// Self-contained sample assets work with the built-in development server.
+	logo := []byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" rx="16" fill="#29263d"/><rect x="14" y="14" width="20" height="52" rx="7" fill="#a79bff"/><rect x="40" y="14" width="26" height="22" rx="7" fill="#4a426c" stroke="#a79bff" stroke-width="1.5"/><circle cx="53" cy="25" r="3" fill="#d0c7ff"/><rect x="40" y="42" width="26" height="24" rx="7" fill="#eeebff"/></svg>`)
+	icon := ui.IconBytes(ui.ImageSVG, logo)
+	ui.SetIconBytes(ui.ImageSVG, logo)
+
+	kinds := []ui.Option{{Value: "design", Label: "Design"}, {Value: "engineering", Label: "Engineering"}, {Value: "ops", Label: "Operations"}}
+	choices := []ui.Option{{Value: "a", Label: "Option A"}, {Value: "b", Label: "Option B"}}
+	dialog := ui.Dialog("New project", ui.Input("Project name").Placeholder("My project")).SetDescription("Create a new workspace.").Confirm("Create", func() { notify("Project created") })
+	drawer := ui.Drawer("Details", ui.Text("Project settings"), ui.Switch("Notifications").SetChecked(true))
+	commands := ui.CommandPalette(
+		ui.CommandItem{Label: "Create project", Icon: ui.IconPlus, OnClick: func() { dialog.Open() }},
+		ui.CommandItem{Label: "Toggle theme", Icon: ui.IconSun, OnClick: ui.ToggleTheme},
+	).Shortcut(true)
+
+	// 1. Foundations, typography, feedback and icons.
+	foundation := section("Foundation",
+		ui.Grid(2,
+			stack(
+				ui.Heading("Workspace").FontSize(19),
+				ui.Label("Components"),
+				ui.Row(ui.Button("Primary").Size(ui.Small), button("Secondary", func() { notify("Secondary") }), ui.Button("Ghost").Size(ui.Small).Variant(ui.Ghost)).Gap(5).Wrap(true),
+				ui.Row(ui.Button("Outline").Size(ui.Small).Variant(ui.Outline), ui.Button("Danger").Size(ui.Small).Variant(ui.Danger), ui.Tooltip("Add item", ui.IconButton(ui.IconPlus, "Add").Size(ui.Small).OnClick(func() { notify("Added") }))).Gap(5).Align(ui.AlignCenter).Wrap(true),
+				ui.Row(ui.Avatar("Lina Quinn").Size(ui.Small), ui.Badge("Active").Tone(ui.Success).Dot(true), ui.Badge("Review").Tone(ui.Warning), ui.Kbd("Ctrl K")).Gap(6).Align(ui.AlignCenter).Wrap(true),
+				ui.RichText(ui.Span("Bold").Bold(true), ui.Span(" · Italic").Italic(true), ui.Span(" · Go").Color("#00ADD8"), ui.LineBreak(), ui.InlineImageBytes(ui.ImageSVG, logo).WidthPx(16).HeightPx(16), ui.Span("  "), ui.Link("Documentation", "https://go.dev/doc/").NewTab(true)).FontSize(13),
+				ui.Separator().Margin(0),
+				ui.Skeleton().HeightPx(9).Width(ui.Percent(75)),
+				ui.Skeleton().HeightPx(9).Width(ui.Percent(48)),
+			),
+			stack(
+				ui.Alert("All systems operational", "Changes synced.").Tone(ui.Success),
+				ui.EmptyState("No issues", "Create your first issue.").Padding(6).Actions(button("Create", func() { dialog.Open() })),
+				ui.Row(ui.IconButton(icon, "Custom icon").Size(ui.Small), ui.Text("Count").Muted(), counter, ui.Spacer(), ui.IconButton(ui.IconPlus, "Increment").Size(ui.Small).OnClick(func() { count++; counter.SetText(strconv.Itoa(count)) })).Gap(6).Align(ui.AlignCenter),
+			),
+		).Gap(12),
+	)
+
+	// 2. Compact, complete form controls.
+	form := ui.Form(ui.Row(ui.Input("Email").Type(ui.Email).Name("email").Required(true).Placeholder("alex@example.com").Grow(1), ui.Button("Send").Size(ui.Small).Submit()).Gap(6).Align(ui.AlignEnd)).OnSubmit(func(ui.FormValues) { notify("Form submitted") })
+	inputs := section("Inputs & forms",
+		ui.Row(
+			ui.Input("Input").SetValue("Alex Morgan").OnInput(func(s string) { status.SetText(s) }).Width(ui.Percent(30)).MinWidth(ui.Px(130)).Grow(1),
+			ui.Textbox("Textbox").Placeholder("Type here").Width(ui.Percent(30)).MinWidth(ui.Px(130)).Grow(1),
+			ui.DatePicker("Date").SetValue("2026-12-31").Width(ui.Percent(30)).MinWidth(ui.Px(130)).Grow(1),
+		).Gap(6).Wrap(true),
+		ui.Row(
+			ui.NumberInput("Number").Range(0, 100).SetNumber(5).Width(ui.Percent(30)).MinWidth(ui.Px(130)).Grow(1),
+			ui.Select("Select", kinds...).SetValue("design").Width(ui.Percent(30)).MinWidth(ui.Px(130)).Grow(1),
+			ui.Combobox("Combobox", kinds...).SetValue("engineering").Width(ui.Percent(30)).MinWidth(ui.Px(130)).Grow(1),
+		).Gap(6).Wrap(true),
+		ui.Grid(2,
+			ui.Textarea("Textarea").Rows(2).SetValue("A short description."),
+			stack(ui.FileUpload("File upload").OnChange(func(files []ui.File) { status.SetText(fmt.Sprintf("%d files", len(files))) }), form),
+		).Gap(8),
+	)
+
+	// 3. Real data widgets; short sample datasets avoid pushing other cards
+	// below the screenshot. The virtual list still contains 100,000 items.
+	dataGrid := ui.DataGrid(ui.DataColumn{Label: "Issue", Sortable: true}, ui.DataColumn{Label: "Status", Sortable: true}).Selectable(true).SetRows(
+		ui.DataRow{ID: "1", Cells: []ui.DataCell{{Value: "LIN-01"}, {Value: "Active", Content: ui.Badge("Active").Tone(ui.Success)}}},
+		ui.DataRow{ID: "2", Cells: []ui.DataCell{{Value: "LIN-02"}, {Value: "Review", Content: ui.Badge("Review").Tone(ui.Warning)}}},
+	).OnSelectionChange(func(ids []string) { status.SetText(fmt.Sprintf("%d selected", len(ids))) })
+	virtual := ui.VirtualList(100000, 24, func(i int) ui.Component {
+		return ui.Row(ui.Text(fmt.Sprintf("Item %05d", i+1)).FontSize(12), ui.Spacer(), ui.Icon(ui.IconChevronRight).WidthPx(12)).Padding(3).Align(ui.AlignCenter)
+	}).HeightPx(74)
+	data := section("Data & navigation",
+		ui.Grid(2,
+			dataGrid,
+			ui.Table("Name", "Role").SetRows([]string{"Alex", "Owner"}),
+		).Gap(8),
+		ui.Row(
+			stack(ui.Label("List"), ui.List(ui.ListItem{Title: "Inbox", Icon: ui.IconBox, OnClick: func() { notify("Inbox") }}, ui.ListItem{Title: "Projects", Icon: icon})).Width(ui.Percent(33)).MinWidth(ui.Px(0)),
+			stack(ui.Label("Tree"), ui.Tree(ui.TreeNode{Label: "Workspace", Icon: ui.IconBox, Expanded: true, Children: []ui.TreeNode{{Label: "Issues"}, {Label: "Roadmap"}}})).Width(ui.Percent(33)).MinWidth(ui.Px(0)),
+			stack(ui.Label("Virtual list"), ui.Box(virtual).Border(1, ui.RGB(0x45455A)).Radius(6).Clip(true)).Width(ui.Percent(33)).MinWidth(ui.Px(0)),
+		).Gap(8),
+		ui.Row(ui.Breadcrumb(ui.Crumb{Label: "Workspace"}, ui.Crumb{Label: "Issues"}), ui.Spacer(), ui.Pagination(3).OnChange(func(p int) { status.SetText("Page " + strconv.Itoa(p)) })).Gap(4).Align(ui.AlignCenter).Wrap(true),
+	)
+
+	// 4. Selection, navigation, layout and progress controls.
+	progress := ui.Progress(62).Label("Completion").Tone(ui.Accent)
+	slider := ui.Slider("Slider").Range(0, 100).SetValue(62).AccentColor(ui.RGB(0x8475F5)).OnChange(func(v float64) { progress.SetValue(int(v)) })
+	route := ui.Router(
+		ui.Route{Path: "/", View: func(ui.RouteContext) ui.Component { return ui.Text("Overview").Muted().FontSize(12) }},
+		ui.Route{Path: "/showcase/details", View: func(ui.RouteContext) ui.Component { return ui.Text("Details").Muted().FontSize(12) }},
+	)
+	navigation := section("Selection & layout",
+		ui.Grid(2,
+			stack(
+				ui.Sidebar("Workspace", ui.NavItem{Label: "Components", Icon: ui.IconGrid, Active: true}, ui.NavItem{Label: "Settings", Icon: icon, OnClick: func() { drawer.Open() }}),
+				ui.Row(ui.Checkbox("Checkbox").SetChecked(true), ui.Switch("Switch").SetChecked(true)).Gap(10).Wrap(true),
+				ui.Row(ui.Radio("A").Name("mode").SetChecked(true), ui.Radio("B").Name("mode")).Gap(12),
+				ui.RadioGroup("Radio group", choices...).SetValue("a"),
+			),
+			stack(
+				ui.Tabs(ui.Tab{Label: "Overview", Content: ui.Text("Tab content")}, ui.Tab{Label: "Activity", Content: ui.Text("Recent activity")}),
+				ui.Accordion(ui.AccordionItem{Title: "Settings", Content: ui.Text("Configuration"), Open: true}, ui.AccordionItem{Title: "Help", Content: ui.Text("Documentation")}).Exclusive(true),
+				ui.Row(ui.RouteLink("Overview", "/"), ui.RouteLink("Details", "/showcase/details"), route).Gap(8).Wrap(true),
+			),
+		).Gap(10),
+	)
+
+	// 5. Compact geometry, custom Box, Canvas and image examples.
+	gradient := ui.Box(ui.Text("Linear gradient").Color(ui.RGB(0xFFFFFF)).At(10, 10)).HeightPx(56).Radius(8).
+		BackgroundGradient(ui.LinearGradient(120, ui.Stop(ui.RGB(0x5143C4)), ui.Stop(ui.RGB(0x9069E8)))).
+		Shadow(ui.BoxShadow{OffsetY: ui.Px(3), Blur: ui.Px(9), Color: ui.RGBA(0x00000038)}).
+		PointerCursor(true).Transition(150*time.Millisecond, ui.TransitionScale).HoverStyle(ui.Style().Scale(1.03)).PressedStyle(ui.Style().Scale(0.97))
+	radial := ui.Box(ui.Text("Radial gradient").Color(ui.RGB(0xFFFFFF)).At(10, 10)).HeightPx(56).Radius(8).
+		BackgroundGradient(ui.RadialGradientAt(ui.Percent(25), ui.Percent(30), ui.Stop(ui.RGB(0x0E9FD7)), ui.Stop(ui.RGB(0x192A5E))))
+	geometry := ui.Text("Measuring layout...").Muted().FontSize(12)
+	gradient.OnSizeChanged(func(size ui.LayoutSize) { geometry.SetText(fmt.Sprintf("%.0f × %.0f px", size.Width, size.Height)) })
+	clip := ui.Box(ui.Box().WidthPx(66).HeightPx(66).Radius(33).Background(ui.RGB(0x8778ED)).At(36, -12), ui.Text("Box").Bold().At(7, 12)).HeightPx(58).Radius(8).Border(1, ui.RGB(0x6D628F)).Clip(true)
+	shape := ui.Box().WidthPx(56).HeightPx(56).BackgroundGradient(ui.LinearGradient(100, ui.Stop(ui.RGB(0x42C7B5)), ui.Stop(ui.RGB(0x7079E8)))).ClipPath(ui.CircleClip(ui.Percent(48), ui.Percent(50), ui.Percent(50)))
+	canvas := ui.Canvas(180, 80).FillWidth().HeightPx(58).Radius(7).Draw(func(p *ui.Painter) {
+		p.FillColor(ui.RGB(0x222337)).FillRect(0, 0, 180, 80)
+		p.FillColor(ui.RGB(0x9989F5)).FillRect(13, 38, 27, 30).FillRect(59, 20, 27, 48).FillRect(105, 30, 27, 38).FillRect(151, 9, 16, 59)
 	})
-	appearance := ui.Card("Appearance", ui.Column(
-		gradient,
-		ui.Box(ui.Text("Radial gradient").At(16, 16)).
-			FillWidth().HeightPx(88).Radius(10).Color(ui.RGB(0xFFFFFF)).
-			BackgroundGradient(ui.RadialGradientAt(ui.Percent(25), ui.Percent(25),
-				ui.Stop(ui.RGB(0x0EA5E9)), ui.Stop(ui.RGB(0x172554)))),
-		geometry,
-		ui.Button("Measure bounds").Variant(ui.Secondary).OnClick(func() {
-			r := gradient.Bounds()
-			notify(fmt.Sprintf("Bounds: %.1f, %.1f · %.1f × %.1f px", r.X, r.Y, r.Width, r.Height))
-		}),
-	).Gap(14))
-	forms := ui.Card("Inputs", ui.Stack(
-		name, ui.Textarea("Description").Rows(3), ui.Grid(2, ui.DatePicker("Due date"), ui.NumberInput("Estimate").Range(0, 100).SetNumber(5)).Gap(10),
-		ui.Select("Team", kinds...), ui.Combobox("Find a team", kinds...), ui.Checkbox("Include completed").SetChecked(true),
-		ui.Row(ui.Radio("Option A").Name("mode").SetChecked(true), ui.Radio("Option B").Name("mode")).Gap(12),
-		ui.RadioGroup("Department", kinds...).SetValue("design"), ui.Switch("Enable notifications"), slider, progress,
-		ui.FileUpload("Attachment").OnChange(func(files []ui.File) { status.SetText(fmt.Sprintf("%d files", len(files))) }),
-		ui.Form(ui.Input("Email").Type(ui.Email).Name("email").Required(true), ui.Button("Submit").Submit()).OnSubmit(func(v ui.FormValues) { notify("Form submitted") }),
-	).Gap(12))
-	data := ui.Card("Data and navigation", ui.Stack(
-		grid, ui.Table("Name", "Role").SetRows([]string{"Alex", "Owner"}, []string{"Taylor", "Member"}),
-		ui.List(ui.ListItem{Title: "Inbox", Icon: ui.IconBox, Description: "5 new issues", OnClick: func() { notify("Inbox") }}, ui.ListItem{Title: "Projects", Icon: customIcon}),
-		ui.Tree(ui.TreeNode{Label: "Workspace", Expanded: true, Children: []ui.TreeNode{{Label: "Issues"}, {Label: "Roadmap"}}}),
-		ui.Accordion(ui.AccordionItem{Title: "Settings", Content: ui.Text("Configuration"), Open: true}, ui.AccordionItem{Title: "Help", Content: ui.Text("Documentation")}).Exclusive(true),
-		ui.Tabs(ui.Tab{Label: "Overview", Content: ui.Text("Overview")}, ui.Tab{Label: "Activity", Content: ui.Text("Activity")}),
-		ui.Breadcrumb(ui.Crumb{Label: "Workspace"}, ui.Crumb{Label: "Issues"}), ui.Pagination(8).OnChange(func(p int) { status.SetText("Page " + strconv.Itoa(p)) }),
-	).Gap(14))
-	interactions := ui.Card("Interactions", ui.Stack(
-		counter, ui.Row(ui.Button("Increase").OnClick(func() { count++; counter.SetText(strconv.Itoa(count)) }), ui.Button("Reset").Variant(ui.Secondary).OnClick(func() { count = 0; counter.SetText("0") })).Gap(8),
-		ui.Row(ui.Dropdown("Actions", ui.MenuItem{Label: "Edit", Icon: ui.IconEdit, OnClick: func() { notify("Edit") }}, ui.MenuItem{Label: "Delete", Danger: true, OnClick: func() { notify("Delete") }}), ui.Popover("Options", ui.Switch("Enabled")), ui.Button("Dialog").OnClick(func() { dialog.Open() }), ui.Button("Drawer").OnClick(func() { drawer.Open() })).Wrap(true).Gap(8),
-		ui.Button("Command palette").OnClick(func() { commands.Open() }), ui.Button("Toast").OnClick(func() { notify("Saved successfully") }),
-		ui.ContextMenu(ui.Card("", ui.Text("Right click here")), ui.MenuItem{Label: "Copy", OnClick: func() { notify("Copied") }}),
-		ui.Resizable(ui.Card("Left", ui.Text("Resize me")), ui.Card("Right", ui.Text("Drag the handle"))).HeightPx(125),
-	).Gap(12))
-	charts := ui.Card("Charts", ui.Stack(line, ui.Button("Update chart").Variant(ui.Secondary).OnClick(func() { line.SetSeriesValue(0, 4, 15) }),
-		ui.Chart(ui.ChartArea).SetLabels("A", "B", "C").SetSeries(ui.ChartSeries{Name: "Area", Values: []float64{2, 5, 3}}),
-		ui.Chart(ui.ChartBar).SetLabels("A", "B", "C").SetSeries(ui.ChartSeries{Name: "Bar", Values: []float64{4, 7, 3}}),
-		ui.Chart(ui.ChartScatter).SetSeries(ui.ChartSeries{Name: "Scatter", Points: []ui.ChartPoint{{X: 1, Y: 3}, {X: 4, Y: 5}, {X: 6, Y: 2}}}),
-		ui.Grid(2, ui.Chart(ui.ChartPie).SetSlices(ui.ChartSlice{Label: "Design", Value: 40}, ui.ChartSlice{Label: "Engineering", Value: 60}),
-			ui.Chart(ui.ChartDonut).SetSlices(ui.ChartSlice{Label: "Done", Value: 65}, ui.ChartSlice{Label: "Open", Value: 35})).Gap(12),
-	).Gap(12))
-	sidebar := ui.Sidebar("Linear", ui.NavItem{Label: "Components", Icon: ui.IconGrid, Active: true}, ui.NavItem{Label: "Settings", Icon: ui.IconSettings, OnClick: func() { drawer.Open() }}).WidthPx(210).Shrink(0).SetFooter(ui.ThemeToggle())
-	ui.Run(ui.Row(sidebar, ui.Scroll(ui.Container(ui.Stack(ui.Header("Components", ui.Button("Search").Icon(ui.IconSearch).Variant(ui.Secondary).OnClick(func() { commands.Open() })).SetDescription("Go WASM component toolkit"), status, ui.Grid(2, basic, rich, forms, interactions, data, appearance).Gap(16), charts, dialog, drawer, commands, ui.ToastRegion()).Gap(16)).Padding(24)).Grow(1)).Height(ui.Percent(100)).Gap(0))
+	appearance := section("Appearance & graphics",
+		ui.Grid(2, gradient, radial).Gap(8),
+		ui.Grid(4, stack(ui.Label("Box"), clip), stack(ui.Label("ClipPath"), shape.AlignSelf(ui.AlignCenter)), stack(ui.Label("Image"), ui.ImageBytes(ui.ImageSVG, logo).WidthPx(58).HeightPx(58).AlignSelf(ui.AlignCenter)), stack(ui.Label("Canvas"), canvas)).Gap(8),
+		ui.Row(ui.Label("Resizable"), ui.Spacer(), geometry, button("Bounds", func() { r := gradient.Bounds(); notify(fmt.Sprintf("Bounds %.0f × %.0f", r.Width, r.Height)) })).Gap(6).Align(ui.AlignCenter),
+		ui.Resizable(ui.Box(ui.Text("Left").Muted()).Padding(8), ui.Box(ui.Text("Right").Muted()).Padding(8)).HeightPx(50),
+		ui.Row(ui.Label("Scroll"), ui.Scroll(ui.Column(ui.Text("Row 1"), ui.Text("Row 2"), ui.Text("Row 3"), ui.Text("Row 4")).Gap(4)).HeightPx(52).Grow(1)).Gap(10).Align(ui.AlignCenter),
+	)
+
+	// 6. The two non-modal popup surfaces are initially open and get reserved
+	// layout space. Modal dialogs, drawer and palette remain real modal controls
+	// accessible from their buttons rather than competing for the top layer.
+	dropdown := ui.Dropdown("Dropdown", ui.MenuItem{Label: "Edit", Icon: ui.IconEdit, OnClick: func() { notify("Edit") }}, ui.MenuItem{Label: "Delete", Icon: ui.IconTrash, Danger: true, OnClick: func() { notify("Delete") }}).Open()
+	popover := ui.Popover("Popover", ui.Text("Panel content"), ui.Switch("Enabled").SetChecked(true)).Open()
+	interactions := section("Menus & overlays",
+		ui.Grid(2, ui.Box(dropdown).HeightPx(116), ui.Box(popover).HeightPx(116)).Gap(8),
+		ui.Row(button("Dialog", func() { dialog.Open() }), button("Drawer", func() { drawer.Open() }), button("Command palette", func() { commands.Open() })).Gap(6).Wrap(true),
+		ui.ContextMenu(ui.Text("Context menu"), ui.MenuItem{Label: "Copy", OnClick: func() { notify("Copied") }}, ui.MenuItem{Label: "Rename", Icon: ui.IconEdit, OnClick: func() { notify("Rename") }}).Padding(6),
+		ui.Row(button("Show toast", func() { notify("Saved successfully") }), ui.Spacer(), ui.Kbd("Ctrl K")).Gap(8).Align(ui.AlignCenter),
+		ui.Grid(2, slider, progress).Gap(10).Align(ui.AlignCenter),
+	)
+
+	// All six chart geometries appear side by side on a desktop.
+	chart := func(kind ui.ChartKind, title string, data []float64, color string) *ui.ChartWidget {
+		return ui.Chart(kind).Viewport(360, 180).SetTitle(title).SetLabels("M", "T", "W", "T", "F").SetSeries(ui.ChartSeries{Name: title, Color: color, Values: data}).ShowLegend(false)
+	}
+	line := chart(ui.ChartLine, "Line", []float64{4, 7, 5, 9, 11}, "#A59BFF")
+	chartGrid := ui.Grid(6,
+		line,
+		chart(ui.ChartArea, "Area", []float64{2, 5, 3, 8, 6}, "#63C9B9"),
+		chart(ui.ChartBar, "Bar", []float64{4, 7, 3, 8, 5}, "#8CBBF0"),
+		ui.Chart(ui.ChartScatter).Viewport(360, 180).SetTitle("Scatter").SetSeries(ui.ChartSeries{Name: "Points", Color: "#EEB768", Points: []ui.ChartPoint{{X: 1, Y: 3}, {X: 2, Y: 6}, {X: 3, Y: 4}, {X: 4, Y: 9}, {X: 5, Y: 7}}}).ShowLegend(false),
+		ui.Chart(ui.ChartPie).Viewport(360, 180).SetTitle("Pie").SetSlices(ui.ChartSlice{Label: "Design", Value: 40, Color: "#A59BFF"}, ui.ChartSlice{Label: "Engineering", Value: 35, Color: "#63C9B9"}, ui.ChartSlice{Label: "Ops", Value: 25, Color: "#EEB768"}).ShowLegend(false),
+		ui.Chart(ui.ChartDonut).Viewport(360, 180).SetTitle("Donut").SetSlices(ui.ChartSlice{Label: "Done", Value: 65, Color: "#A59BFF"}, ui.ChartSlice{Label: "Open", Value: 35, Color: "#8CBBF0"}).ShowLegend(false),
+	).Gap(12)
+	chartCard := section("Charts", chartGrid)
+
+	panels := ui.Grid(3, foundation, inputs, data, navigation, appearance, interactions).Gap(10)
+	header := ui.Header("Linear UI — Component showcase", status, button("Update chart", func() { line.SetSeriesValue(0, 4, 15) }), ui.ThemeToggle().Size(ui.Small)).SetDescription("Go WebAssembly · Imperative components")
+	root := ui.Container(ui.Column(header, panels, chartCard, dialog, drawer, commands, ui.ToastRegion()).Gap(10)).MaxWidth(ui.Px(1920)).FillWidth().Padding(12)
+	// Reflow on smaller screens, without shrinking text or clipping components.
+	root.OnSizeChanged(func(size ui.LayoutSize) {
+		switch {
+		case size.Width >= 1440:
+			panels.Columns(3)
+			chartGrid.Columns(6)
+		case size.Width >= 920:
+			panels.Columns(2)
+			chartGrid.Columns(3)
+		default:
+			panels.Columns(1)
+			if size.Width >= 560 {
+				chartGrid.Columns(2)
+			} else {
+				chartGrid.Columns(1)
+			}
+		}
+	})
+	ui.Run(root)
 }
