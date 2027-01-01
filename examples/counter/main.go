@@ -10,7 +10,6 @@ import (
 
 func main() {
 	count := 0
-
 	label := ui.Text("0").FontSize(32).Bold().ID("counter")
 	increase := ui.Button("增加").OnClick(func() {
 		count++

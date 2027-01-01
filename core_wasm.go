@@ -85,6 +85,38 @@ func (w *Widget[T]) Color(value Color) T              { w.node.TextColor(value);
 func (w *Widget[T]) FontSize(px float64) T            { w.node.TextSize(Px(px)); return w.self }
 func (w *Widget[T]) Bold() T                          { w.node.FontBold(); return w.self }
 func (w *Widget[T]) Radius(px float64) T              { w.node.Rounded(Px(px)); return w.self }
+func (w *Widget[T]) PaddingLeft(px float64) T {
+	w.node.Pl(Px(px))
+	return w.self
+}
+func (w *Widget[T]) PaddingRight(px float64) T {
+	w.node.Pr(Px(px))
+	return w.self
+}
+func (w *Widget[T]) PaddingBottom(px float64) T {
+	w.node.Pb(Px(px))
+	return w.self
+}
+func (w *Widget[T]) PaddingTop(px float64) T {
+	w.node.Pt(Px(px))
+	return w.self
+}
+func (w *Widget[T]) MarginLeft(px float64) T {
+	w.node.Ml(Px(px))
+	return w.self
+}
+func (w *Widget[T]) MarginRight(px float64) T {
+	w.node.Mr(Px(px))
+	return w.self
+}
+func (w *Widget[T]) MarginBottom(px float64) T {
+	w.node.Mb(Px(px))
+	return w.self
+}
+func (w *Widget[T]) MarginTop(px float64) T {
+	w.node.Mt(Px(px))
+	return w.self
+}
 
 // At positions this widget in pixels relative to its nearest positioned ancestor.
 // It is removed from normal layout flow.

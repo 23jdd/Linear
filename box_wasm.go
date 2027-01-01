@@ -86,3 +86,55 @@ func (w *BoxWidget) BorderColor(value Color) *BoxWidget {
 	w.node.BorderColor(value)
 	return w
 }
+func (w *BoxWidget) BorderDashed() *BoxWidget {
+	w.node.BorderDashed()
+	return w
+}
+func (w *BoxWidget) BorderSolid() *BoxWidget {
+	w.node.BorderSolid()
+	return w
+}
+func (w *BoxWidget) BorderDotted() *BoxWidget {
+	w.node.BorderDotted()
+	return w
+}
+func (w *BoxWidget) BorderCollapse() *BoxWidget {
+	w.node.BorderCollapse()
+	return w
+}
+func (w *BoxWidget) BorderSeparate() *BoxWidget {
+	w.node.BorderSeparate()
+	return w
+}
+func (w *BoxWidget) BorderLeft(px float64) *BoxWidget {
+	w.node.BorderL(Px(px))
+	return w
+}
+func (w *BoxWidget) BorderRight(px float64) *BoxWidget {
+	w.node.BorderR(Px(px))
+	return w
+}
+func (w *BoxWidget) BorderBottom(px float64) *BoxWidget {
+	w.node.BorderB(Px(px))
+	return w
+}
+func (w *BoxWidget) BorderTop(px float64) *BoxWidget {
+	w.node.BorderT(Px(px))
+	return w
+}
+func (w *BoxWidget) BorderLeftColor(value Color) *BoxWidget {
+	w.node.BorderLColor(value)
+	return w
+}
+func (w *BoxWidget) BorderRightColor(value Color) *BoxWidget {
+	w.node.BorderRColor(value)
+	return w
+}
+func (w *BoxWidget) BorderBottomColor(value Color) *BoxWidget {
+	w.node.BorderBColor(value)
+	return w
+}
+func (w *BoxWidget) BorderTopColor(value Color) *BoxWidget {
+	w.node.BorderTColor(value)
+	return w
+}

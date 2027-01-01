@@ -40,7 +40,15 @@ func (w *LayoutWidget) SetChildren(items ...Component) *LayoutWidget {
 }
 func (w *LayoutWidget) Clear() *LayoutWidget         { clearComponentChildren(w.content); return w }
 func (w *LayoutWidget) Gap(px float64) *LayoutWidget { w.node.Gap(Px(px)); return w }
-func (w *LayoutWidget) Columns(n int) *LayoutWidget  { w.node.GridCols(max(1, n)); return w }
+func (w *LayoutWidget) GapX(px float64) *LayoutWidget {
+	w.node.GapX(Px(px))
+	return w
+}
+func (w *LayoutWidget) GapY(px float64) *LayoutWidget {
+	w.node.GapY(Px(px))
+	return w
+}
+func (w *LayoutWidget) Columns(n int) *LayoutWidget { w.node.GridCols(max(1, n)); return w }
 func (w *LayoutWidget) Wrap(v bool) *LayoutWidget {
 	if v {
 		w.node.FlexWrap()
