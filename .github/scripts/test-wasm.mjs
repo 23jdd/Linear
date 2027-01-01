@@ -5,6 +5,7 @@ import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
+import { serveFetchFixture } from "./fetch-fixtures.mjs";
 
 const wasmPath = process.argv[2];
 if (!wasmPath || !existsSync(wasmPath)) {
@@ -83,8 +84,13 @@ const result = new Promise((resolve, reject) => {
 });
 
 try {
-  server = http.createServer((req, res) => {
+  server = http.createServer(async (req, res) => {
     const path = new URL(req.url, "http://localhost").pathname;
+    if (path.startsWith("/__fetch_test__/")) {
+      try { await serveFetchFixture(req, res); }
+      catch (error) { res.writeHead(500).end(String(error)); }
+      return;
+    }
     if (path === "/result" && req.method === "POST") {
       let body = "";
       req.setEncoding("utf8");

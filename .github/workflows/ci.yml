@@ -91,7 +91,9 @@ jobs:
           GOOS: js
           GOARCH: wasm
           CGO_ENABLED: "0"
-        run: go test -c -o "$RUNNER_TEMP/linear.test.wasm" .
+        run: |
+          go test -c -o "$RUNNER_TEMP/linear.test.wasm" .
+          go test -c -o "$RUNNER_TEMP/fetch.test.wasm" ./fetch
 
       - name: Build all examples
         env:
@@ -108,7 +110,9 @@ jobs:
           done
 
       - name: Run tests in Chrome
-        run: node .github/scripts/test-wasm.mjs "$RUNNER_TEMP/linear.test.wasm"
+        run: |
+          node .github/scripts/test-wasm.mjs "$RUNNER_TEMP/linear.test.wasm"
+          node .github/scripts/test-wasm.mjs "$RUNNER_TEMP/fetch.test.wasm"
 
       - name: Upload example binaries
         uses: actions/upload-artifact@v4

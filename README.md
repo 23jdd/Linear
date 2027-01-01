@@ -154,11 +154,13 @@ ui.SetTheme(ui.Dark)
 | [Custom widgets](examples/custom/main.go) | Box 自定义控件、定位与裁剪 |
 | [Custom Slider](examples/customslider/main.go) | 纯 Box 实现滑块和 RGB Color Picker |
 | [Easy Editor](examples/editor/main.go) | Box + Canvas 自定义文本、光标、选区和 IME |
+| [Fetch](examples/fetch/main.go) | Browser Fetch HTTP 请求与取消示例 |
 | [Advanced features](examples/features/main.go) | 虚拟列表、Canvas、事件、动画、路由和主题 |
 
 ```bash
 go run ./cmd/linear ./examples/customslider
 go run ./cmd/linear ./examples/editor
+go run ./cmd/linear ./examples/fetch
 go run ./cmd/linear ./examples/features
 ```
 
@@ -174,6 +176,7 @@ go run ./cmd/linear ./examples/features
 | [基础控件](docs/basic.md) | 文字、富文本、图标、按钮、链接 |
 | [表单控件](docs/forms.md) | 输入、选择、滑块、文件上传 |
 | [底层文本输入](docs/edit.md) | EditContext、IME、UTF-8 索引、自定义编辑器 |
+| [HTTP Fetch](docs/fetch.md) | 泛型 JSON、链式请求、文件上传与异步取消 |
 | [数据与导航](docs/data.md) | 表格、列表、树、标签页、虚拟列表 |
 | [交互组件](docs/interaction.md) | 弹窗、菜单、Toast、命令面板 |
 | [图形与媒体](docs/graphics.md) | Image、Canvas、Chart、ClipPath |

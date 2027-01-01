@@ -380,6 +380,32 @@ func (w *BoxWidget) Border(width float64, color Color) *BoxWidget
 func (w *BoxWidget) BorderWidth(px float64) *BoxWidget
 
 func (w *BoxWidget) BorderColor(value Color) *BoxWidget
+
+func (w *BoxWidget) BorderDashed() *BoxWidget
+
+func (w *BoxWidget) BorderSolid() *BoxWidget
+
+func (w *BoxWidget) BorderDotted() *BoxWidget
+
+func (w *BoxWidget) BorderCollapse() *BoxWidget
+
+func (w *BoxWidget) BorderSeparate() *BoxWidget
+
+func (w *BoxWidget) BorderLeft(px float64) *BoxWidget
+
+func (w *BoxWidget) BorderRight(px float64) *BoxWidget
+
+func (w *BoxWidget) BorderBottom(px float64) *BoxWidget
+
+func (w *BoxWidget) BorderTop(px float64) *BoxWidget
+
+func (w *BoxWidget) BorderLeftColor(value Color) *BoxWidget
+
+func (w *BoxWidget) BorderRightColor(value Color) *BoxWidget
+
+func (w *BoxWidget) BorderBottomColor(value Color) *BoxWidget
+
+func (w *BoxWidget) BorderTopColor(value Color) *BoxWidget
 ```
 
 ## canvas_wasm.go
@@ -713,6 +739,22 @@ func (w *Widget[T]) FontSize(px float64) T
 func (w *Widget[T]) Bold() T
 
 func (w *Widget[T]) Radius(px float64) T
+
+func (w *Widget[T]) PaddingLeft(px float64) T
+
+func (w *Widget[T]) PaddingRight(px float64) T
+
+func (w *Widget[T]) PaddingBottom(px float64) T
+
+func (w *Widget[T]) PaddingTop(px float64) T
+
+func (w *Widget[T]) MarginLeft(px float64) T
+
+func (w *Widget[T]) MarginRight(px float64) T
+
+func (w *Widget[T]) MarginBottom(px float64) T
+
+func (w *Widget[T]) MarginTop(px float64) T
 
 func (w *Widget[T]) At(x, y float64) T
 
@@ -1179,6 +1221,8 @@ type File struct {
 	// contains filtered or unexported fields
 }
 
+func (f File) JSValue() js.Value
+
 func (f File) Read(fn func([]byte, error))
 
 type FileWidget struct {
@@ -1581,6 +1625,10 @@ func (w *LayoutWidget) SetChildren(items ...Component) *LayoutWidget
 func (w *LayoutWidget) Clear() *LayoutWidget
 
 func (w *LayoutWidget) Gap(px float64) *LayoutWidget
+
+func (w *LayoutWidget) GapX(px float64) *LayoutWidget
+
+func (w *LayoutWidget) GapY(px float64) *LayoutWidget
 
 func (w *LayoutWidget) Columns(n int) *LayoutWidget
 

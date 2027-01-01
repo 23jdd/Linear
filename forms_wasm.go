@@ -406,6 +406,11 @@ type File struct {
 func browserFile(v js.Value) File {
 	return File{Name: v.Get("name").String(), Type: v.Get("type").String(), Size: int64(v.Get("size").Float()), value: v}
 }
+
+// JSValue returns the original browser File for API interoperability.
+// Applications normally use Read or fetch.Request.FormFile instead.
+func (f File) JSValue() js.Value { return f.value }
+
 func (f File) Read(fn func([]byte, error)) {
 	if fn == nil {
 		return
