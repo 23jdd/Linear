@@ -64,22 +64,33 @@ type nativeWindow struct {
 }
 
 func windowConstraintProc(hwnd, msg, wParam, lParam, id, ref uintptr) uintptr {
+	if msg == 0x02e0 && lParam != 0 { // WM_DPICHANGED
+		// Windows supplies a physical rectangle adjusted for the new monitor.
+		// Use it directly (no DIP conversion) so dragging stays anchored to the
+		// pointer. WM_SIZE then lets go-webview2 resize its controller.
+		r := *(*winRect)(unsafe.Pointer(lParam))
+		ok, _, _ := setWindowPos.Call(hwnd, 0, uintptr(r.Left), uintptr(r.Top), uintptr(r.Right-r.Left), uintptr(r.Bottom-r.Top), swpNoZOrder|swpNoActivate)
+		if ok != 0 {
+			return 0
+		}
+	}
 	result, _, _ := defSubclassProc.Call(hwnd, msg, wParam, lParam)
 	if msg == 0x0024 && lParam != 0 { // WM_GETMINMAXINFO
 		if value, ok := constraintWindows.Load(hwnd); ok {
 			o := value.(WindowOptions)
 			info := (*minMaxInfo)(unsafe.Pointer(lParam))
+			dpi := windowDPI(hwnd)
 			if o.MinWidth > 0 {
-				info.MinTrackSize.X = int32(o.MinWidth)
+				info.MinTrackSize.X = int32(scaleWindowSize(o.MinWidth, defaultDPI, dpi))
 			}
 			if o.MinHeight > 0 {
-				info.MinTrackSize.Y = int32(o.MinHeight)
+				info.MinTrackSize.Y = int32(scaleWindowSize(o.MinHeight, defaultDPI, dpi))
 			}
 			if o.MaxWidth > 0 {
-				info.MaxTrackSize.X = int32(o.MaxWidth)
+				info.MaxTrackSize.X = int32(scaleWindowSize(o.MaxWidth, defaultDPI, dpi))
 			}
 			if o.MaxHeight > 0 {
-				info.MaxTrackSize.Y = int32(o.MaxHeight)
+				info.MaxTrackSize.Y = int32(scaleWindowSize(o.MaxHeight, defaultDPI, dpi))
 			}
 		}
 	}
@@ -111,12 +122,12 @@ func (n *nativeWindow) init(o WindowOptions) error {
 	n.frameless = o.Frameless
 	n.resizable = o.resizable()
 	n.originalStyle, _, _ = getWindowLong.Call(n.hwnd, ^uintptr(15)) // GWL_STYLE=-16
-	if !n.external && (o.MinWidth > 0 || o.MinHeight > 0 || o.MaxWidth > 0 || o.MaxHeight > 0) {
+	if !n.external {
 		constraintWindows.Store(n.hwnd, o)
 		r, _, err := setWindowSubclass.Call(n.hwnd, constraintProc, 1, 0)
 		if r == 0 {
 			constraintWindows.Delete(n.hwnd)
-			return fmt.Errorf("linear: set window size constraints: %w", err)
+			return fmt.Errorf("linear: install window DPI and size handler: %w", err)
 		}
 	}
 	if err := n.applyStyle(); err != nil {
@@ -177,9 +188,21 @@ func (n *nativeWindow) bounds(b Bounds) error {
 		return ErrWindowNotReady
 	}
 	b = n.clamp(b)
-	r, _, err := setWindowPos.Call(n.hwnd, 0, uintptr(b.X), uintptr(b.Y), uintptr(b.Width), uintptr(b.Height), swpNoZOrder|swpNoActivate)
-	if r == 0 {
-		return fmt.Errorf("linear: set window bounds: %w", err)
+	dpi := n.dpi()
+	for attempt := 0; attempt < 2; attempt++ {
+		width := scaleWindowSize(b.Width, defaultDPI, dpi)
+		height := scaleWindowSize(b.Height, defaultDPI, dpi)
+		r, _, err := setWindowPos.Call(n.hwnd, 0, uintptr(b.X), uintptr(b.Y), uintptr(width), uintptr(height), swpNoZOrder|swpNoActivate)
+		if r == 0 {
+			return fmt.Errorf("linear: set window bounds: %w", err)
+		}
+		// An explicit SetBounds may also move the window to a monitor with a
+		// different DPI. Reapply the requested size and position at that DPI.
+		if next := n.dpi(); next != dpi {
+			dpi = next
+		} else {
+			break
+		}
 	}
 	return nil
 }
@@ -215,7 +238,8 @@ func (n *nativeWindow) state() (WindowState, error) {
 	visible, _, _ := isWindowVisible.Call(n.hwnd)
 	minimized, _, _ := isIconic.Call(n.hwnd)
 	maximized, _, _ := isZoomed.Call(n.hwnd)
-	return WindowState{Bounds: Bounds{int(r.Left), int(r.Top), int(r.Right - r.Left), int(r.Bottom - r.Top)}, Visible: visible != 0, Minimized: minimized != 0, Maximized: maximized != 0}, nil
+	dpi := n.dpi()
+	return WindowState{Bounds: Bounds{int(r.Left), int(r.Top), scaleWindowSize(int(r.Right-r.Left), dpi, defaultDPI), scaleWindowSize(int(r.Bottom-r.Top), dpi, defaultDPI)}, Visible: visible != 0, Minimized: minimized != 0, Maximized: maximized != 0}, nil
 }
 
 func (n *nativeWindow) startDrag(edge ResizeEdge) error {

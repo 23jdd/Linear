@@ -203,6 +203,8 @@ func main() {
 
 通过 `desktop.Options.Backend` 或独立窗口的 `WindowOptions.Backend` 选择后端。WASM 可使用 `desktop.CurrentWindow()` 从 goroutine 调用窗口控制 API（如 `Minimize`、`Maximize`、`Restore`、`StartDrag`）。
 
+WebView2 的窗口宽高和尺寸限制使用 DPI 无关的逻辑像素，自动适配 Windows 显示缩放及不同 DPI 的显示器。
+
 目前 Native 窗口与打包后端主要面向 Windows。Chrome/CEF 的窗口样式控制为尽力支持；逐像素透明窗口尚不支持，真实 CEF 窗口仍需在安装 Runtime 的环境中验证。
 
 ### Desktop CLI

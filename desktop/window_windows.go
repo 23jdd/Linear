@@ -85,8 +85,18 @@ func (webviewBackend) Run(ctx context.Context, o WindowOptions, url string, debu
 	if o.Transparent {
 		return fmt.Errorf("%w: WebView2 per-pixel transparency", ErrWindowUnsupported)
 	}
+	// Keep go-webview2's defaults for direct WindowBackend callers too.
+	if o.Width <= 0 {
+		o.Width = 640
+	}
+	if o.Height <= 0 {
+		o.Height = 480
+	}
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
+	// The window is created on this STA thread. Set its DPI context before
+	// creating any HWND, without changing the host application's process policy.
+	defer enterWindowDPIContext()()
 	// COM is thread-local; each window owns a separate STA message loop.
 	hr, _, _ := coInitializeEx.Call(0, 2) // COINIT_APARTMENTTHREADED
 	if int32(hr) < 0 {
@@ -102,7 +112,7 @@ func (webviewBackend) Run(ctx context.Context, o WindowOptions, url string, debu
 	}()
 	dataPath := o.DataPath
 	if dataPath == "" {
-		base, e := os.UserConfigDir()
+		base, e := os.UserCacheDir()
 		if e != nil {
 			return e
 		}
@@ -125,7 +135,13 @@ func (webviewBackend) Run(ctx context.Context, o WindowOptions, url string, debu
 	}
 	_ = probe.Close()
 	_ = os.Remove(probe.Name())
-	w := webview2.NewWithOptions(webview2.WebViewOptions{Debug: debug, AutoFocus: true, DataPath: dataPath, WindowOptions: webview2.WindowOptions{Title: o.Title, Width: uint(o.Width), Height: uint(o.Height), Center: o.Center}})
+	// go-webview2 accepts physical outer-window pixels. Use the system DPI for
+	// creation, then correct to the actual monitor DPI once the HWND exists.
+	initial := systemDPI()
+	size := (&nativeWindow{options: o}).clamp(Bounds{Width: o.Width, Height: o.Height})
+	w := webview2.NewWithOptions(webview2.WebViewOptions{Debug: debug, AutoFocus: true, DataPath: dataPath, WindowOptions: webview2.WindowOptions{
+		Title: o.Title, Width: uint(scaleWindowSize(size.Width, defaultDPI, initial)), Height: uint(scaleWindowSize(size.Height, defaultDPI, initial)),
+	}})
 	if w == nil {
 		return errors.New("linear: cannot create WebView2 (install WebView2 Runtime)")
 	}
@@ -136,10 +152,8 @@ func (webviewBackend) Run(ctx context.Context, o WindowOptions, url string, debu
 	if err = h.native.init(o); err != nil {
 		return err
 	}
-	if o.MinWidth > 0 || o.MinHeight > 0 || o.MaxWidth > 0 || o.MaxHeight > 0 {
-		if state, e := h.native.state(); e == nil {
-			_ = h.native.bounds(state.Bounds)
-		}
+	if err = h.native.initialBounds(o); err != nil {
+		return err
 	}
 	w.Navigate(url)
 	ready(h)

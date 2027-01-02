@@ -15,7 +15,7 @@ import (
 var assets embed.FS
 
 func main() {
-	options := &desktop.Options{Title: "Linear Desktop", Width: 900, Height: 640, Assets: assets, Frameless: true}
+	options := &desktop.Options{Title: "Linear Desktop", Width: 900, Height: 640, Assets: assets}
 	switch os.Getenv("LINEAR_WINDOW_BACKEND") {
 	case "chrome":
 		options.Backend = desktop.ChromeAppMode()

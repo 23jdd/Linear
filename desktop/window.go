@@ -29,14 +29,16 @@ const (
 func Bool(value bool) *bool { return &value }
 
 type WindowOptions struct {
-	Title                               string
+	Title string
+	// WebView2 uses DPI-independent outer-window sizes (96-DPI logical pixels).
 	Width, Height                       int
 	Center                              bool
 	Hidden                              bool
 	DataPath                            string
 	Frameless, Transparent, AlwaysOnTop bool
 	// nil keeps the traditional resizable window default.
-	Resizable                                *bool
+	Resizable *bool
+	// Size constraints use the same units as Width and Height.
 	MinWidth, MinHeight, MaxWidth, MaxHeight int
 	// Backend overrides the app default for this window.
 	Backend WindowBackend

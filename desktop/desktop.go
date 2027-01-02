@@ -22,14 +22,16 @@ import (
 )
 
 type Options struct {
-	Title                                    string
-	Width, Height                            int
-	Assets                                   fs.FS  // Contains app.wasm and wasm_exec.js (root or assets/).
-	DataPath                                 string // Optional WebView2 user data directory.
-	Debug                                    bool
-	Backend                                  WindowBackend // nil uses the platform default.
-	Frameless, Transparent, AlwaysOnTop      bool
-	Resizable                                *bool // nil defaults to resizable.
+	Title string
+	// WebView2 uses DPI-independent outer-window sizes (96-DPI logical pixels).
+	Width, Height                       int
+	Assets                              fs.FS  // Contains app.wasm and wasm_exec.js (root or assets/).
+	DataPath                            string // Optional WebView2 user data directory.
+	Debug                               bool
+	Backend                             WindowBackend // nil uses the platform default.
+	Frameless, Transparent, AlwaysOnTop bool
+	Resizable                           *bool // nil defaults to resizable.
+	// Size constraints use the same units as Width and Height.
 	MinWidth, MinHeight, MaxWidth, MaxHeight int
 }
 

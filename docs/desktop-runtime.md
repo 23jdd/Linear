@@ -233,7 +233,9 @@ if window.Available() {
 }
 ```
 
-Native 和 WASM 均提供 `Minimize()`、`Maximize()`、`Restore()`、`IsMaximized()`、`State()`、`SetTitle()`、`SetFrameless()`、`SetResizable()`、`SetAlwaysOnTop()`、`StartDrag()`、`StartResize(edge)`，原有 Show/Hide/Close/Reload/SetBounds 也可使用。WASM 请求必须从 goroutine 发起，避免阻塞浏览器事件循环。窗口控制与 Bounds 采用原生屏幕像素；拖动或调整大小在鼠标按下事件中发起，外部宿主对原生消息的响应取决于版本。
+Native 和 WASM 均提供 `Minimize()`、`Maximize()`、`Restore()`、`IsMaximized()`、`State()`、`SetTitle()`、`SetFrameless()`、`SetResizable()`、`SetAlwaysOnTop()`、`StartDrag()`、`StartResize(edge)`，原有 Show/Hide/Close/Reload/SetBounds 也可使用。WASM 请求必须从 goroutine 发起，避免阻塞浏览器事件循环。拖动或调整大小在鼠标按下事件中发起，外部宿主对原生消息的响应取决于版本。
+
+WebView2 的 `Options`、`WindowOptions`、`SetBounds` 和 `State().Bounds` 中的 Width/Height，以及 Min/MaxWidth/Height，均使用 **DPI 无关的逻辑像素（96 DPI）**，表示包含窗口边框和标题栏在内的外部尺寸。例如 `Width: 900, Height: 640` 在 150% 缩放时对应 1350×960 物理像素；跨显示器移动时自动适配新的 DPI。`Bounds.X/Y` 仍为原生屏幕坐标，支持负坐标；Chrome/CEF 外部宿主的尺寸保持原来的原生像素语义。
 
 运行带自定义标题栏的示例：
 

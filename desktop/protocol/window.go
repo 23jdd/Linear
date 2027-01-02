@@ -3,7 +3,9 @@ package protocol
 // WindowPath is reserved for authenticated, per-window desktop controls.
 const WindowPath = "/__linear/window/"
 
-// Bounds uses native screen pixels, not CSS pixels.
+// Bounds uses native screen coordinates for X/Y. On Windows WebView2,
+// Width/Height are DPI-independent outer-window sizes (96-DPI logical pixels).
+// External window backends retain their native-pixel size contract.
 type Bounds struct{ X, Y, Width, Height int }
 
 type ResizeEdge string
