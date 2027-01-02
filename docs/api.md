@@ -807,6 +807,10 @@ func Px(v float64) Length
 
 func Rem(v float64) Length
 
+func Vh(v float64) Length
+
+func Vw(v float64) Length
+
 func Percent(v float64) Percentage
 
 func Auto() Dimension
@@ -1277,6 +1281,86 @@ func (w *TimelineWidget) SetItems(items ...TimelineItem) *TimelineWidget
 func (w *TimelineWidget) Add(items ...TimelineItem) *TimelineWidget
 
 func (w *TimelineWidget) Clear() *TimelineWidget
+```
+
+## dock_wasm.go
+
+源文件：[dock_wasm.go](../dock_wasm.go)
+
+```go
+type DockRegion string
+
+const (
+	DockLeft   DockRegion = "left"
+	DockRight  DockRegion = "right"
+	DockTop    DockRegion = "top"
+	DockBottom DockRegion = "bottom"
+	DockCenter DockRegion = "center"
+)
+
+type DockPanelWidget struct {
+	*Widget[*DockPanelWidget]
+	// contains filtered or unexported fields
+}
+
+func DockPanel(title string, content Component) *DockPanelWidget
+
+func (p *DockPanelWidget) Key(id string) *DockPanelWidget
+
+func (p *DockPanelWidget) Closable(v bool) *DockPanelWidget
+
+func (p *DockPanelWidget) PanelKey() string
+
+type DockPanelState struct {
+	ID     string     `json:"id"`
+	Region DockRegion `json:"region"`
+	Closed bool       `json:"closed"`
+}
+
+type DockLayoutState struct {
+	Panels []DockPanelState       `json:"panels"`
+	Active map[DockRegion]string  `json:"active"`
+	Sizes  map[DockRegion]float64 `json:"sizes"`
+}
+
+type DockLayoutWidget struct {
+	*Widget[*DockLayoutWidget]
+	// contains filtered or unexported fields
+}
+
+func DockLayout() *DockLayoutWidget
+
+func (w *DockLayoutWidget) Left(items ...Component) *DockLayoutWidget
+
+func (w *DockLayoutWidget) Right(items ...Component) *DockLayoutWidget
+
+func (w *DockLayoutWidget) Top(items ...Component) *DockLayoutWidget
+
+func (w *DockLayoutWidget) Bottom(items ...Component) *DockLayoutWidget
+
+func (w *DockLayoutWidget) Center(items ...Component) *DockLayoutWidget
+
+func (w *DockLayoutWidget) Select(id string) *DockLayoutWidget
+
+func (w *DockLayoutWidget) Active(region DockRegion) string
+
+func (w *DockLayoutWidget) MovePanel(id string, region DockRegion) *DockLayoutWidget
+
+func (w *DockLayoutWidget) ClosePanel(id string) *DockLayoutWidget
+
+func (w *DockLayoutWidget) OpenPanel(id string) *DockLayoutWidget
+
+func (w *DockLayoutWidget) PanelRegion(id string) (region DockRegion, open bool)
+
+func (w *DockLayoutWidget) SetRegionSize(region DockRegion, pixels float64) *DockLayoutWidget
+
+func (w *DockLayoutWidget) RegionSize(region DockRegion) float64
+
+func (w *DockLayoutWidget) OnLayoutChange(fn func(DockLayoutState)) *DockLayoutWidget
+
+func (w *DockLayoutWidget) SaveLayout() DockLayoutState
+
+func (w *DockLayoutWidget) RestoreLayout(state DockLayoutState) *DockLayoutWidget
 ```
 
 ## edit_wasm.go
@@ -2086,6 +2170,14 @@ func (n NotificationService) Show(title string, options ...NotificationOptions) 
 func (h *NotificationHandle) Close() error
 ```
 
+## print_wasm.go
+
+源文件：[print_wasm.go](../print_wasm.go)
+
+```go
+func Print(components ...Component) error
+```
+
 ## richtext_wasm.go
 
 源文件：[richtext_wasm.go](../richtext_wasm.go)
@@ -2187,6 +2279,28 @@ func (w *RouterWidget) Replace(path string) error
 func (w *RouterWidget) Location() Location
 
 func (w *RouterWidget) Close()
+```
+
+## screen_capture_wasm.go
+
+源文件：[screen_capture_wasm.go](../screen_capture_wasm.go)
+
+```go
+func ScreenCaptureSupported() bool
+
+type ScreenStream struct {
+	// contains filtered or unexported fields
+}
+
+func ScreenCapture(fn func(*ScreenStream, error))
+
+func (s *ScreenStream) Active() bool
+
+func (s *ScreenStream) Stop()
+
+func (s *ScreenStream) Snapshot(fn func([]byte, error))
+
+func ScreenCapturePNG(fn func([]byte, error))
 ```
 
 ## scroll_wasm.go
@@ -2491,5 +2605,19 @@ func (w *VirtualListWidget) Refresh() *VirtualListWidget
 func (w *VirtualListWidget) RefreshViewport() *VirtualListWidget
 
 func (w *VirtualListWidget) ScrollTo(index int) *VirtualListWidget
+```
+
+## window_wasm.go
+
+源文件：[window_wasm.go](../window_wasm.go)
+
+```go
+func WindowSize() LayoutSize
+
+func WindowWidth() float64
+
+func WindowHeight() float64
+
+func OnWindowResize(fn func(LayoutSize)) func()
 ```
 

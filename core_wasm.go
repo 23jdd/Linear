@@ -17,15 +17,21 @@ import (
 type Component interface{ element() dom.Element }
 
 // The value types retain the underlying dom library's compile-time checks.
-// Applications only import Linear and use Px, Rem, Percent, Auto, RGB, RGBA.
+// Applications only import Linear and use Px, Rem, Vh, Vw, Percent, Auto, RGB, RGBA.
 type Dimension = dom.Dimension
 type Length = dom.Length
 type DefiniteLength = dom.DefiniteLength
 type Color = dom.Color
 type Percentage = dom.Percentage
 
-func Px(v float64) Length          { return dom.Px(v) }
-func Rem(v float64) Length         { return dom.Rem(v) }
+func Px(v float64) Length  { return dom.Px(v) }
+func Rem(v float64) Length { return dom.Rem(v) }
+
+// Vh returns a length in hundredths of the viewport height.
+func Vh(v float64) Length { return dom.Vh(v) }
+
+// Vw returns a length in hundredths of the viewport width.
+func Vw(v float64) Length          { return dom.Vw(v) }
 func Percent(v float64) Percentage { return dom.Percent(v) }
 func Auto() Dimension              { return dom.Auto() }
 func RGB(v uint32) Color           { return dom.RGB(v) }
@@ -277,7 +283,7 @@ var nextID uint64
 
 func uniqueID(prefix string) string { nextID++; return fmt.Sprintf("linear-%s-%d", prefix, nextID) }
 
-//go:embed assets/ui.css assets/advanced.css assets/chart.css assets/scroll.css assets/desktop.css
+//go:embed assets/ui.css assets/advanced.css assets/chart.css assets/scroll.css assets/desktop.css assets/dock.css
 var themeFiles embed.FS
 
 const runtimeCSS = `
@@ -305,7 +311,7 @@ func installTheme() {
 		return
 	}
 	var all strings.Builder
-	for _, name := range []string{"assets/ui.css", "assets/advanced.css", "assets/chart.css", "assets/scroll.css", "assets/desktop.css"} {
+	for _, name := range []string{"assets/ui.css", "assets/advanced.css", "assets/chart.css", "assets/scroll.css", "assets/desktop.css", "assets/dock.css"} {
 		b, err := themeFiles.ReadFile(name)
 		if err != nil {
 			panic(err)

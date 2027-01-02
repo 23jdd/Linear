@@ -217,3 +217,14 @@ go run ./cmd/docgen -check
 ```
 
 GitHub CI 检查代码格式、原生测试、WASM 编译、浏览器测试、示例构建和 API 文档，详见 [CI 配置](.github/workflows/ci.yml)。
+
+
+## Dock 工作区
+
+支持五区停靠、标签合并、边缘尺寸调整和布局恢复，以及原生打印、屏幕捕获、窗口尺寸监听和 Vh/Vw 单位。
+
+```bash
+go run ./cmd/linear ./examples/workspace
+```
+
+详见 [DockLayout 与浏览器工作区](docs/workspace.md)。

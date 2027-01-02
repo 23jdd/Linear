@@ -31,6 +31,7 @@ func main() {
 
 | 手册 | 内容 |
 |---|---|
+| [DockLayout 与工作区](workspace.md) | DockLayout、Print、ScreenCapture、WindowSize、Vh/Vw |
 | [应用与主题](application.md) | Run、Mount、标题、图标、主题、Router、启动与部署 |
 | [通用 Widget API](widget.md) | 生命周期、尺寸、颜色、事件、定位、动画 |
 | [外观与实际尺寸](appearance.md) | LinearGradient、RadialGradient、Shadow、HoverStyle、PressedStyle、Bounds、ActualSize、OnSizeChanged |

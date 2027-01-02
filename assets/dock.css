@@ -1,0 +1,45 @@
+/* Five-region retained workspace. Edge sizes are constrained to 45% of the
+   current axis so the central region remains usable on small viewports. */
+:where(.lu-dock){width:100%;height:420px}
+.lu-dock{position:relative;box-sizing:border-box;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;border:1px solid var(--lu-border);border-radius:var(--lu-radius);background:var(--lu-surface)}
+.lu-dock [hidden]{display:none!important}
+.lu-dock-middle{display:flex;flex:1;min-height:0;min-width:0;overflow:hidden}
+.lu-dock-group{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;background:var(--lu-surface)}
+.lu-dock-group[data-dock-region="center"]{flex:1}
+.lu-dock-group[data-dock-region="left"]{flex:0 1 var(--lu-dock-left,220px);max-width:45%}
+.lu-dock-group[data-dock-region="right"]{flex:0 1 var(--lu-dock-right,240px);max-width:45%}
+.lu-dock-group[data-dock-region="top"]{flex:0 1 var(--lu-dock-top,130px);max-height:45%}
+.lu-dock-group[data-dock-region="bottom"]{flex:0 1 var(--lu-dock-bottom,160px);max-height:45%}
+.lu-dock-tabs{display:flex;align-items:stretch;flex:none;overflow:auto;min-height:32px;background:var(--lu-subtle);border-bottom:1px solid var(--lu-border)}
+.lu-dock-tab-item{display:flex;align-items:center;flex:none;min-width:0;border-right:1px solid var(--lu-border)}
+.lu-dock-tab-item.lu-dock-selected{background:var(--lu-surface);box-shadow:inset 0 -2px var(--lu-accent)}
+.lu-dock-tab,.lu-dock-close{border:0;background:transparent;color:var(--lu-muted);font:inherit;cursor:pointer}
+.lu-dock-tab{font-size:12px;padding:7px 9px;white-space:nowrap;color:var(--lu-muted);touch-action:none;user-select:none;cursor:grab}
+.lu-dock-tab:active{cursor:grabbing}
+.lu-dock-selected .lu-dock-tab{color:var(--lu-text);font-weight:600}
+.lu-dock-tab:focus-visible,.lu-dock-close:focus-visible{outline:2px solid var(--lu-focus);outline-offset:-2px}
+.lu-dock-close{display:grid;place-items:center;padding:3px;margin-right:4px;border-radius:4px}
+.lu-dock-close:hover{background:var(--lu-border-strong);color:var(--lu-text)}
+.lu-dock-close .lu-icon{width:13px;height:13px}
+.lu-dock-body{flex:1;min-height:0;min-width:0;overflow:auto;display:flex;flex-direction:column}
+.lu-dock-panel{box-sizing:border-box;flex:1;min-width:0;min-height:0;overflow:auto}
+.lu-dock-handle{flex:none;touch-action:none;user-select:none;background:var(--lu-border)}
+.lu-dock-handle-x{width:5px;cursor:col-resize}
+.lu-dock-handle-y{height:5px;cursor:row-resize}
+.lu-dock-handle:hover,.lu-dock-handle:focus-visible,.lu-dock-handle.lu-dock-resizing{background:var(--lu-accent);outline:none}
+.lu-dock-overlay{position:absolute;inset:0;z-index:12;pointer-events:none}
+.lu-dock-drop{position:absolute;display:grid;place-items:center;background:var(--lu-accent-soft);color:var(--lu-accent-ink);text-transform:capitalize;font-size:12px;font-weight:600;border:1px dashed var(--lu-accent);border-radius:6px;pointer-events:auto}
+.lu-dock-drop[data-dock-target="left"]{left:8px;top:25%;bottom:25%;width:22%}
+.lu-dock-drop[data-dock-target="right"]{right:8px;top:25%;bottom:25%;width:22%}
+.lu-dock-drop[data-dock-target="top"]{top:8px;left:25%;right:25%;height:21%}
+.lu-dock-drop[data-dock-target="bottom"]{bottom:8px;left:25%;right:25%;height:21%}
+.lu-dock-drop[data-dock-target="center"]{left:35%;right:35%;top:35%;bottom:35%}
+.lu-dock-drop.lu-dock-over,.lu-dock-tabs.lu-dock-over{background:var(--lu-accent);color:white}
+
+/* Print only explicitly requested snapshots, without altering the live UI. */
+.lu-print-document{display:none}
+@media print{
+  body[data-linear-print]>:not(.lu-print-document){display:none!important}
+  body[data-linear-print]>.lu-print-document{display:block!important;position:static!important;width:auto!important;height:auto!important;overflow:visible!important}
+  .lu-print-document,.lu-print-document *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
