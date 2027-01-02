@@ -293,6 +293,8 @@ const runtimeCSS = `
 .lu-rich-text{white-space:pre-wrap;display:inline-block;min-width:0}
 .lu-rich-span{display:inline}
 .lu-image:not(.lu-inline-image),.lu-canvas{display:block}
+.lu-media{display:block;box-sizing:border-box;min-width:0;max-width:100%}
+.lu-video{background:#08090c;object-fit:contain}
 .lu-inline-image,.lu-rich-text .lu-image{display:inline-block;vertical-align:middle}
 :where(.lu-inline-image){height:1em;width:auto}
 .lu-virtual-list{min-width:0;min-height:0;overscroll-behavior:contain}

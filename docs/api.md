@@ -2133,6 +2133,153 @@ func (w *LinkWidget) NewTab(enabled bool) *LinkWidget
 func (w *LinkWidget) Route(enabled bool) *LinkWidget
 ```
 
+## media_wasm.go
+
+源文件：[media_wasm.go](../media_wasm.go)
+
+```go
+type MediaPreload string
+
+const (
+	PreloadNone     MediaPreload = "none"
+	PreloadMetadata MediaPreload = "metadata"
+	PreloadAuto     MediaPreload = "auto"
+)
+
+type VideoFormat string
+
+const (
+	VideoMP4  VideoFormat = "video/mp4"
+	VideoWebM VideoFormat = "video/webm"
+	VideoOGG  VideoFormat = "video/ogg"
+)
+
+type AudioFormat string
+
+const (
+	AudioMP3  AudioFormat = "audio/mpeg"
+	AudioWAV  AudioFormat = "audio/wav"
+	AudioOGG  AudioFormat = "audio/ogg"
+	AudioAAC  AudioFormat = "audio/aac"
+	AudioM4A  AudioFormat = "audio/mp4"
+	AudioWebM AudioFormat = "audio/webm"
+	AudioFLAC AudioFormat = "audio/flac"
+)
+
+type MediaInfo struct {
+	Duration      float64
+	Width, Height int
+}
+
+type MediaError struct {
+	Code    int
+	Message string
+}
+
+func (e MediaError) Error() string
+
+type MediaWidget[T any] struct {
+	*Widget[T]
+	// contains filtered or unexported fields
+}
+
+type VideoWidget struct{ *MediaWidget[*VideoWidget] }
+
+type AudioWidget struct{ *MediaWidget[*AudioWidget] }
+
+func Video(source string) *VideoWidget
+
+func Audio(source string) *AudioWidget
+
+func VideoBytes(format VideoFormat, data []byte) *VideoWidget
+
+func AudioBytes(format AudioFormat, data []byte) *AudioWidget
+
+func (w *VideoWidget) SetBytes(format VideoFormat, data []byte) *VideoWidget
+
+func (w *AudioWidget) SetBytes(format AudioFormat, data []byte) *AudioWidget
+
+func (w *MediaWidget[T]) SetFile(file File) error
+
+func (w *MediaWidget[T]) Source() string
+
+func (w *MediaWidget[T]) SetSource(source string) T
+
+func (w *MediaWidget[T]) Controls(v bool) T
+
+func (w *MediaWidget[T]) Autoplay(v bool) T
+
+func (w *MediaWidget[T]) Loop(v bool) T
+
+func (w *MediaWidget[T]) Muted(v bool) T
+
+func (w *MediaWidget[T]) IsMuted() bool
+
+func (w *MediaWidget[T]) Preload(value MediaPreload) T
+
+func (w *MediaWidget[T]) SetVolume(value float64) T
+
+func (w *MediaWidget[T]) Volume() float64
+
+func (w *MediaWidget[T]) SetPlaybackRate(rate float64) T
+
+func (w *MediaWidget[T]) PlaybackRate() float64
+
+func (w *MediaWidget[T]) CurrentTime() float64
+
+func (w *MediaWidget[T]) Duration() float64
+
+func (w *MediaWidget[T]) IsPaused() bool
+
+func (w *MediaWidget[T]) IsEnded() bool
+
+func (w *MediaWidget[T]) IsPlaying() bool
+
+func (w *MediaWidget[T]) Info() MediaInfo
+
+func (w *MediaWidget[T]) Seek(seconds float64) T
+
+func (w *MediaWidget[T]) Play(done ...func(error)) T
+
+func (w *MediaWidget[T]) Pause() T
+
+func (w *MediaWidget[T]) Stop() T
+
+func (w *MediaWidget[T]) OnPlay(fn func()) T
+
+func (w *MediaWidget[T]) OnPause(fn func()) T
+
+func (w *MediaWidget[T]) OnEnded(fn func()) T
+
+func (w *MediaWidget[T]) OnCanPlay(fn func()) T
+
+func (w *MediaWidget[T]) OnWaiting(fn func()) T
+
+func (w *MediaWidget[T]) OnSeeked(fn func()) T
+
+func (w *MediaWidget[T]) OnLoadedMetadata(fn func(MediaInfo)) T
+
+func (w *MediaWidget[T]) OnTimeUpdate(fn func(float64)) T
+
+func (w *MediaWidget[T]) OnDurationChange(fn func(float64)) T
+
+func (w *MediaWidget[T]) OnVolumeChange(fn func(float64, bool)) T
+
+func (w *MediaWidget[T]) OnRateChange(fn func(float64)) T
+
+func (w *MediaWidget[T]) OnError(fn func(error)) T
+
+func (w *VideoWidget) Poster(source string) *VideoWidget
+
+func (w *VideoWidget) Fit(fit ImageFit) *VideoWidget
+
+func (w *VideoWidget) PlaysInline(v bool) *VideoWidget
+
+func (w *VideoWidget) NaturalSize() ImageInfo
+
+func (w *VideoWidget) SetScreenStream(stream *ScreenStream) *VideoWidget
+```
+
 ## notification_wasm.go
 
 源文件：[notification_wasm.go](../notification_wasm.go)

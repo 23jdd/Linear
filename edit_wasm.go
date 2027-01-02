@@ -444,6 +444,7 @@ func (w *BoxWidget) UpdateCharacterBounds(start int, rects []Rect) *BoxWidget {
 // Release retained widget resources before dom destroys a subtree, while
 // preserving reused children (including command views and EditContext listeners).
 func stopEditTree(root dom.Element, includeSelf bool, keep ...dom.Element) {
+	stopMediaTree(root, includeSelf, keep...)
 	stopCommandViews(root, includeSelf, keep...)
 	for box, s := range editSessions {
 		if (!includeSelf && root.JSValue().Equal(box.node.JSValue())) || !root.Contains(box.node) {

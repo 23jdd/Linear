@@ -157,6 +157,7 @@ ui.SetTheme(ui.Dark)
 | [Easy Editor](examples/editor/main.go) | Box + Canvas 自定义文本、光标、选区和 IME |
 | [Fetch](examples/fetch/main.go) | Browser Fetch HTTP 请求与取消示例 |
 | [Desktop](examples/desktop/main.go) | 菜单栏、属性编辑器、日历、剪贴板及命令 |
+| [Media players](examples/media/main.go) | 视频和音频播放、自定义控制栏、本地文件 |
 | [Advanced features](examples/features/main.go) | 虚拟列表、Canvas、事件、动画、路由和主题 |
 
 ```bash
@@ -164,6 +165,7 @@ go run ./cmd/linear ./examples/customslider
 go run ./cmd/linear ./examples/editor
 go run ./cmd/linear ./examples/fetch
 go run ./cmd/linear ./examples/desktop
+go run ./cmd/linear ./examples/media
 go run ./cmd/linear ./examples/features
 ```
 
@@ -183,6 +185,7 @@ go run ./cmd/linear ./examples/features
 | [桌面控件与应用能力](docs/desktop.md) | Clipboard、Notification、Shortcut、Command、10 个控件 |
 | [数据与导航](docs/data.md) | 表格、列表、树、标签页、虚拟列表 |
 | [交互组件](docs/interaction.md) | 弹窗、菜单、Toast、命令面板 |
+| [音频和视频](docs/media.md) | Video、Audio、播放控制、本地文件、屏幕流预览 |
 | [图形与媒体](docs/graphics.md) | Image、Canvas、Chart、ClipPath |
 | [滚动条](docs/scrollbar.md) | 滚动条主题与样式 |
 | [完整 API 参考](docs/api.md) | 由源码生成的公开签名 |

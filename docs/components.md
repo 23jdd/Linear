@@ -43,6 +43,7 @@ func main() {
 | [桌面控件与应用能力](desktop.md) | Clipboard、Notification、Shortcut、Command、MenuBar、ToolBar、StatusBar、ColorPicker、PropertyGrid、Timeline、Calendar、Carousel、SplitButton、NumberSlider |
 | [数据和导航](data.md) | Table、DataGrid、List、Tree、Accordion、Tabs、Breadcrumb、Pagination、VirtualList |
 | [高级交互](interaction.md) | Dropdown、Popover、Dialog、Drawer、Toast、ToastRegion、ContextMenu、CommandPalette、Resizable |
+| [音频和视频](media.md) | Video、Audio、播放控制和媒体事件 |
 | [图形与媒体](graphics.md) | Image、Canvas、Chart、ClipPath |
 | [滚动条](scrollbar.md) | 六种滚动条样式、宽度、颜色及全局配置 |
 | [API 签名参考](api.md) | 从源码生成的导出类型、枚举、函数和方法签名 |
@@ -64,6 +65,7 @@ func main() {
 | [examples/counter](../examples/counter/main.go) | 计数器和直接更新 |
 | [examples/showcase](../examples/showcase/main.go) | 基础、表单、交互、数据、图表、RichText、路由链接及外观演示 |
 | [examples/custom](../examples/custom/main.go) | 自定义 Widget、Box、Clip、ClipPath |
+| [examples/media](../examples/media/main.go) | 本地音视频播放和自定义播放栏 |
 | [examples/features](../examples/features/main.go) | 文字样式、Image、Canvas、键鼠、动画、VirtualList、路由、主题和滚动条 |
 
 ```powershell
