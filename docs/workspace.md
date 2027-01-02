@@ -151,5 +151,5 @@ stop := ui.Button("Stop").OnClick(func() {
 ## 运行完整示例
 
 ```bash
-go run ./cmd/linear ./examples/workspace
+go run ./cmd/linear serve ./examples/workspace
 ```

@@ -23,7 +23,7 @@ func main() {
 }
 ```
 
-在项目根目录运行 `go run ./cmd/linear ./examples/counter`。
+在项目根目录运行 `go run ./cmd/linear serve ./examples/counter`。
 打开 http://127.0.0.1:8080。编译目标为 GOOS=js、GOARCH=wasm；
 启动命令本身则使用宿主平台运行。
 
@@ -69,9 +69,9 @@ func main() {
 | [examples/features](../examples/features/main.go) | 文字样式、Image、Canvas、键鼠、动画、VirtualList、路由、主题和滚动条 |
 
 ```powershell
-go run ./cmd/linear ./examples/showcase
-go run ./cmd/linear ./examples/custom
-go run ./cmd/linear ./examples/features
+go run ./cmd/linear serve ./examples/showcase
+go run ./cmd/linear serve ./examples/custom
+go run ./cmd/linear serve ./examples/features
 ```
 
 ## 当前限制

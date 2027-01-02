@@ -108,7 +108,7 @@ Calendar 为单日期选择的月份视图，返回本地民用日期（本地�
 ## 完整示例
 
 ```bash
-go run ./cmd/linear ./examples/desktop
+go run ./cmd/linear serve ./examples/desktop
 ```
 
 [Desktop workspace](../examples/desktop/main.go) 展示所有组件、共享命令、剪贴板、系统通知和快捷键。

@@ -144,4 +144,4 @@ ui.Run(ui.Column(box, status).Gap(8))
 OnSizeChanged 通过共享 ResizeObserver 侦测布局尺寸变化，并合并同一控件的待处理通知，在后续动画帧异步回调，不轮询。回调不在 ResizeObserver 的通知阶段执行，因此可以安全地进行一次布局更新；取消注册或销毁会丢弃待处理通知。支持挂载前注册、Detach 后重新挂载、传 nil 取消。组件树移除时停止观察，被 Dispose 的控件不可继续使用原回调。回调只报告实际尺寸变化，不报告位置、滚动或纯视觉变换。
 避免在回调里反复改变同一组件的尺寸导致不断触发测量。对 Resizable 的分隔比例事件仍使用其原有 OnResize。
 
-完整示例：`go run ./cmd/linear ./examples/features`。
+完整示例：`go run ./cmd/linear serve ./examples/features`。

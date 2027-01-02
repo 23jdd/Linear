@@ -271,8 +271,8 @@ func main() {
 在 Linear 项目目录运行：
 
 ```powershell
-go run ./cmd/linear ./examples/showcase
-go run ./cmd/linear -addr 127.0.0.1:8081 ./examples/features
+go run ./cmd/linear serve ./examples/showcase
+go run ./cmd/linear serve -addr 127.0.0.1:8081 ./examples/features
 ```
 
 开发命令内部执行 Go WASM 构建，提供启动页、app.wasm 和 Go runtime loader。应用源码只需要 Go。命令会为直接访问的路由 URL 返回启动页。

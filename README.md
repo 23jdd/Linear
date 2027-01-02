@@ -47,7 +47,7 @@ Linear 是一个基于 Go WebAssembly 的命令式 Web UI 组件库，底层使�
 ```bash
 git clone https://github.com/23jdd/Linear.git
 cd Linear
-go run ./cmd/linear ./examples/showcase
+go run ./cmd/linear serve ./examples/showcase
 ```
 
 打开 <http://127.0.0.1:8080>。开发命令自动构建 WASM，并提供启动页面和 Go runtime loader。
@@ -89,7 +89,7 @@ func main() {
 启动应用：
 
 ```bash
-go run github.com/23jdd/Linear/cmd/linear .
+go run github.com/23jdd/Linear/cmd/linear serve .
 ```
 
 普通 Go 变量不会自动更新 UI；需要更新哪个控件，就直接调用其方法。
@@ -217,6 +217,7 @@ func main() {
 | `linear run` | 运行已构建的原生程序 |
 | `linear clean` | 清理开发构建产物（保留发布包） |
 | `linear doctor` | 检查 Go、窗口 Runtime 和可选打包工具 |
+| `linear serve` | 构建并运行独立 Go WASM Web 应用 |
 
 运行仓库中的 [Native Desktop 示例](desktop/examples/native)：
 
@@ -313,12 +314,12 @@ ui.SetTheme(ui.Dark)
 | [Advanced features](examples/features/main.go) | 虚拟列表、Canvas、事件、动画、路由和主题 |
 
 ```bash
-go run ./cmd/linear ./examples/customslider
-go run ./cmd/linear ./examples/editor
-go run ./cmd/linear ./examples/fetch
-go run ./cmd/linear ./examples/desktop
-go run ./cmd/linear ./examples/media
-go run ./cmd/linear ./examples/features
+go run ./cmd/linear serve ./examples/customslider
+go run ./cmd/linear serve ./examples/editor
+go run ./cmd/linear serve ./examples/fetch
+go run ./cmd/linear serve ./examples/desktop
+go run ./cmd/linear serve ./examples/media
+go run ./cmd/linear serve ./examples/features
 ```
 
 ## 开发文档
@@ -380,7 +381,7 @@ GitHub CI 检查代码格式、原生测试、WASM 编译、浏览器测试、�
 支持五区停靠、标签合并、边缘尺寸调整和布局恢复，以及原生打印、屏幕捕获、窗口尺寸监听和 Vh/Vw 单位。
 
 ```bash
-go run ./cmd/linear ./examples/workspace
+go run ./cmd/linear serve ./examples/workspace
 ```
 
 详见 [DockLayout 与浏览器工作区](docs/workspace.md)。

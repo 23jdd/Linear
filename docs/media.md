@@ -80,7 +80,7 @@ ui.OpenFileDialog(ui.FileDialogOptions{Accept: []string{"video/*"}}, func(files 
 ## 运行示例
 
 ```bash
-go run ./cmd/linear ./examples/media
+go run ./cmd/linear serve ./examples/media
 ```
 
 示例使用本地文件选择器，展示原生视频播放栏和完全由 Linear 组件构建的音频播放栏。

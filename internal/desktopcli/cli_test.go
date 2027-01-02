@@ -5,8 +5,27 @@ package desktopcli
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
+
+func TestRunExplicitCommands(t *testing.T) {
+	for _, args := range [][]string{nil, {"--help"}, {"serve", "-h"}, {"package", "-h"}} {
+		if err := Run(args); err != nil {
+			t.Errorf("Run(%v): %v", args, err)
+		}
+	}
+	for _, args := range [][]string{{"./examples/showcase"}, {"-addr", "127.0.0.1:8080"}} {
+		if err := Run(args); err == nil || !strings.Contains(err.Error(), "unknown command") {
+			t.Errorf("Run(%v) = %v, want unknown command", args, err)
+		}
+	}
+	for _, args := range [][]string{{"serve"}, {"serve", "./one", "./two"}} {
+		if err := Run(args); err == nil || !strings.Contains(err.Error(), "usage: linear serve") {
+			t.Errorf("Run(%v) = %v, want serve usage error", args, err)
+		}
+	}
+}
 
 func TestStaticReloadPreservesWASM(t *testing.T) {
 	root := t.TempDir()

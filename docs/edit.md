@@ -77,7 +77,7 @@ box.OnTextFormatUpdate(func(formats []ui.TextFormat) {
 ## 示例：Easy Editor
 
 ```bash
-go run ./cmd/linear ./examples/editor
+go run ./cmd/linear serve ./examples/editor
 ```
 
 [完整示例](../examples/editor/main.go) 仅使用 Go、Box、Canvas 和事件回调，实现单行文本显示、光标、鼠标拖选、方向键、Home/End、Shift 选区、Ctrl/Cmd+A、IME 装饰、横向滚动和清空。光标与选区由示例绘制；文字输入、删除、粘贴由底层事件提供。示例的导航按 Unicode 码点进行，未实现完整的 grapheme、双向文本布局、撤销或多行编辑器。

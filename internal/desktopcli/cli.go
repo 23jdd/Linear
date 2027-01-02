@@ -1,7 +1,7 @@
 //go:build !js
 
-// Package desktopcli implements Linear desktop project commands; the existing
-// linear <wasm-package> development server remains independent.
+// Package desktopcli implements Linear project commands, including the explicit
+// serve command for standalone Go WASM applications.
 package desktopcli
 
 import (
@@ -38,9 +38,24 @@ type Config struct {
 	Package  *PackageConfig       `json:"package,omitempty"`
 }
 
+const usage = `Usage: linear <command> [options]
+
+Commands:
+  init       Initialize a desktop project
+  generate   Generate WASM service bindings
+  dev        Build and watch a desktop project
+  build      Build a desktop application
+  package    Package a desktop application
+  run        Run a built desktop application
+  clean      Remove build outputs
+  doctor     Check development tools and runtimes
+  serve      Build and serve a standalone WASM application
+
+Run linear <command> -h for command options.`
+
 func IsCommand(s string) bool {
 	switch s {
-	case "init", "generate", "dev", "build", "package", "run", "clean", "doctor":
+	case "init", "generate", "dev", "build", "package", "run", "clean", "doctor", "serve":
 		return true
 	}
 	return false
@@ -48,10 +63,35 @@ func IsCommand(s string) bool {
 
 func Run(args []string) error {
 	if len(args) == 0 {
-		return errors.New("linear: missing command")
+		fmt.Println(usage)
+		return nil
 	}
 	command := args[0]
+	if command == "help" || command == "-h" || command == "--help" {
+		fmt.Println(usage)
+		return nil
+	}
+	if !IsCommand(command) {
+		return fmt.Errorf("linear: unknown command %q (run linear --help)", command)
+	}
 	flags := flag.NewFlagSet(command, flag.ContinueOnError)
+	if command == "serve" {
+		addr := flags.String("addr", "127.0.0.1:8080", "HTTP listen address")
+		flags.Usage = func() {
+			fmt.Fprintln(flags.Output(), "Usage: linear serve [options] <wasm-package>")
+			flags.PrintDefaults()
+		}
+		if err := flags.Parse(args[1:]); err != nil {
+			if errors.Is(err, flag.ErrHelp) {
+				return nil
+			}
+			return err
+		}
+		if flags.NArg() != 1 {
+			return errors.New("usage: linear serve [options] <wasm-package>")
+		}
+		return serve(*addr, flags.Arg(0))
+	}
 	directory := flags.String("dir", ".", "desktop project directory")
 	debug := flags.Bool("debug", false, "debug build (console subsystem, no stripping)")
 	var release PackageConfig
@@ -67,6 +107,9 @@ func Run(args []string) error {
 		flags.BoolVar(&noBuild, "no-build", false, "package the existing dist executable")
 	}
 	if err := flags.Parse(args[1:]); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return nil
+		}
 		return err
 	}
 	if command == "doctor" {

@@ -97,7 +97,7 @@ grid.ScrollTo(5000)
 - 编辑排序列会更新排序位置。程序主动调用 SetCell、SetSelected、Sort 或 SetColumnWidth 不触发用户事件。
 - 虚拟化只渲染可见行和预渲染行，选中项和文本保存在 Go 模型中。用户传入的自定义组件仍保留实例及内部状态；这类单元格不自动编辑。
 - 列宽调整启用后按固定像素宽度布局，超过视口时横向滚动。虚拟化不包含服务端分页或可变行高；需要分页时可结合 Pagination。
-- 完整示例：`go run ./cmd/linear ./examples/desktop`。
+- 完整示例：`go run ./cmd/linear serve ./examples/desktop`。
 
 ## List
 

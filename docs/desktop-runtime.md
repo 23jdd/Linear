@@ -1,6 +1,6 @@
 # Linear Desktop
 
-Linear Desktop 是可选的 Native Host：**仅承载 Linear UI 的 Go WASM Assets**，不要求用户编写 HTML、CSS 或 JavaScript。已有纯 Web 应用及 `linear ./examples/showcase` 开发方式不变。
+Linear Desktop 是可选的 Native Host：**仅承载 Linear UI 的 Go WASM Assets**，不要求用户编写 HTML、CSS 或 JavaScript。已有纯 Web 应用及 `linear serve ./examples/showcase` 开发方式不变。
 
 ## 运行示例
 

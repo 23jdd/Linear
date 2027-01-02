@@ -158,7 +158,7 @@ default:
 ## 示例
 
 ```bash
-go run ./cmd/linear ./examples/fetch
+go run ./cmd/linear serve ./examples/fetch
 ```
 
 [完整示例](../examples/fetch/main.go) 可直接运行，默认使用 data URL，无需独立服务器；也可输入自己的 API 地址。

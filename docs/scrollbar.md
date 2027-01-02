@@ -55,4 +55,4 @@ ui.SetThemePalette(ui.ThemePalette{
 局部颜色优先于主题。完整主题见 [应用主题](application.md)。
 Chromium/WebKit 支持像素宽度和自定义圆角；Firefox 使用原生 thin/auto 宽度，圆角、悬停效果不完全一致。操作系统的覆盖式滚动条设置也会影响外观。
 
-运行 `go run ./cmd/linear ./examples/features`，在 Virtual list 和 Scrollbar 页面可查看并切换滚动样式。
+运行 `go run ./cmd/linear serve ./examples/features`，在 Virtual list 和 Scrollbar 页面可查看并切换滚动样式。
