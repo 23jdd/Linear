@@ -4,7 +4,6 @@ package desktopcli
 
 import (
 	"context"
-	"fmt"
 	"io/fs"
 	"os"
 	"os/exec"
@@ -142,7 +141,7 @@ func dev(ctx context.Context, root string, c Config) error {
 	if err := rebuild(true); err != nil {
 		return err
 	}
-	fmt.Println("Linear dev: watching", root)
+	printInfo("Linear dev: watching %s", root)
 	var timer *time.Timer
 	var tick <-chan time.Time
 	full, pending, wasmChanged := false, false, false
@@ -162,7 +161,7 @@ func dev(ctx context.Context, root string, c Config) error {
 			if !ok {
 				return nil
 			}
-			fmt.Fprintln(os.Stderr, "watch:", err)
+			printError("watch: %v", err)
 		case event, ok := <-watcher.Events:
 			if !ok {
 				return nil
@@ -210,7 +209,7 @@ func dev(ctx context.Context, root string, c Config) error {
 			if cfg, err := load(root); err == nil {
 				c = cfg
 			} else {
-				fmt.Fprintln(os.Stderr, err)
+				printError("%v", err)
 				continue
 			}
 			var err error
@@ -220,7 +219,7 @@ func dev(ctx context.Context, root string, c Config) error {
 				err = rebuild(full || running == nil)
 			}
 			if err != nil {
-				fmt.Fprintln(os.Stderr, "build failed (previous app retained):", err)
+				printWarning("build failed (previous app retained): %v", err)
 			}
 			pending = false
 			full = false

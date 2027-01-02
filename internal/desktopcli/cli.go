@@ -38,49 +38,46 @@ type Config struct {
 	Package  *PackageConfig       `json:"package,omitempty"`
 }
 
-const usage = `Usage: linear <command> [options]
-
-Commands:
-  init       Initialize a desktop project
-  generate   Generate WASM service bindings
-  dev        Build and watch a desktop project
-  build      Build a desktop application
-  package    Package a desktop application
-  run        Run a built desktop application
-  clean      Remove build outputs
-  doctor     Check development tools and runtimes
-  serve      Build and serve a standalone WASM application
-
-Run linear <command> -h for command options.`
+var cliCommands = []struct {
+	name        string
+	description string
+}{
+	{"init", "Initialize a desktop project"},
+	{"generate", "Generate WASM service bindings"},
+	{"dev", "Build and watch a desktop project"},
+	{"build", "Build a desktop application"},
+	{"package", "Package a desktop application"},
+	{"run", "Run a built desktop application"},
+	{"clean", "Remove build outputs"},
+	{"doctor", "Check development tools and runtimes"},
+	{"serve", "Build and serve a standalone WASM application"},
+}
 
 func IsCommand(s string) bool {
-	switch s {
-	case "init", "generate", "dev", "build", "package", "run", "clean", "doctor", "serve":
-		return true
+	for _, command := range cliCommands {
+		if command.name == s {
+			return true
+		}
 	}
 	return false
 }
 
 func Run(args []string) error {
 	if len(args) == 0 {
-		fmt.Println(usage)
+		printUsage()
 		return nil
 	}
 	command := args[0]
 	if command == "help" || command == "-h" || command == "--help" {
-		fmt.Println(usage)
+		printUsage()
 		return nil
 	}
 	if !IsCommand(command) {
 		return fmt.Errorf("linear: unknown command %q (run linear --help)", command)
 	}
-	flags := flag.NewFlagSet(command, flag.ContinueOnError)
+	flags := newCommandFlags(command)
 	if command == "serve" {
 		addr := flags.String("addr", "127.0.0.1:8080", "HTTP listen address")
-		flags.Usage = func() {
-			fmt.Fprintln(flags.Output(), "Usage: linear serve [options] <wasm-package>")
-			flags.PrintDefaults()
-		}
 		if err := flags.Parse(args[1:]); err != nil {
 			if errors.Is(err, flag.ErrHelp) {
 				return nil
@@ -233,7 +230,7 @@ func wasm(ctx context.Context, root string, c Config, stage string, debug bool) 
 		flags = append(flags, "-ldflags=-s -w")
 	}
 	flags = append(flags, c.Frontend)
-	fmt.Println("Building Linear WASM...")
+	printInfo("Building Linear WASM...")
 	if err := goCommand(ctx, root, "js", "wasm", flags...); err != nil {
 		return err
 	}
@@ -469,7 +466,7 @@ func native(ctx context.Context, root string, c Config, target string, debug boo
 		args = append(args, "-ldflags=-X github.com/23jdd/Linear/desktop.buildDebug=1")
 	}
 	args = append(args, c.Native)
-	fmt.Println("Building Native...")
+	printInfo("Building Native...")
 	return goCommand(ctx, root, runtime.GOOS, runtime.GOARCH, args...)
 }
 
@@ -499,7 +496,7 @@ func build(ctx context.Context, root string, c Config, debug bool) (string, erro
 	if err := replaceExecutable(temp, target); err != nil {
 		return "", err
 	}
-	fmt.Println("Built:", target)
+	printSuccess("Built: %s", target)
 	return target, nil
 }
 
@@ -527,7 +524,7 @@ func replaceExecutable(source, target string) error {
 		return err
 	}
 	if removeErr := os.Remove(backup); removeErr != nil {
-		fmt.Fprintln(os.Stderr, "previous binary retained:", backup)
+		printWarning("previous binary retained: %s", backup)
 	}
 	return nil
 }
@@ -540,14 +537,14 @@ func doctor() error {
 		return err
 	}
 	if p, e := exec.LookPath("wasm-opt"); e == nil {
-		fmt.Println("wasm-opt:", p)
+		printSuccess("wasm-opt: %s", p)
 	} else {
-		fmt.Println("wasm-opt: optional, not found")
+		printNotice("wasm-opt: optional, not found")
 	}
 	if p, e := exec.LookPath("wix"); e == nil {
-		fmt.Println("WiX Toolset:", p)
+		printSuccess("WiX Toolset: %s", p)
 	} else {
-		fmt.Println("WiX Toolset: optional (MSI packaging), not found")
+		printNotice("WiX Toolset: optional (MSI packaging), not found")
 	}
 	return checkWindowRuntime()
 }

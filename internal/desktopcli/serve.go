@@ -6,7 +6,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"log"
 	"net/http"
 	"os"
 	"os/exec"
@@ -41,7 +40,7 @@ func serve(addr, target string) error {
 	cmd := exec.CommandContext(ctx, "go", "build", "-trimpath", "-o", wasm, target)
 	cmd.Env = append(os.Environ(), "GOOS=js", "GOARCH=wasm", "CGO_ENABLED=0")
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
-	log.Printf("Building %s (GOOS=js GOARCH=wasm)", target)
+	printInfo("Building %s (GOOS=js GOARCH=wasm)", target)
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("build WASM: %w", err)
 	}
@@ -67,7 +66,7 @@ func serve(addr, target string) error {
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
 		http.ServeFile(w, r, runtimeJS)
 	})
-	log.Printf("Linear app: http://%s", addr)
+	printSuccess("Linear app: http://%s", addr)
 	server := http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second}
 	return server.ListenAndServe()
 }

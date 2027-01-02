@@ -346,12 +346,12 @@ func packageApp(ctx context.Context, root string, c Config, p PackageConfig, deb
 			return err
 		}
 	}
-	fmt.Println("Adding Windows package resources...")
+	printInfo("Adding Windows package resources...")
 	if err = stampReleaseCopy(ctx, input, binary, stage, c.Name, p, icon); err != nil {
 		return err
 	}
 	if cefDir != "" {
-		fmt.Println("Copying CEF runtime...")
+		printInfo("Copying CEF runtime...")
 		if err = copyPackageTree(ctx, cefDir, filepath.Join(bundle, "cef")); err != nil {
 			return err
 		}
@@ -402,7 +402,7 @@ func packageApp(ctx context.Context, root string, c Config, p PackageConfig, deb
 			return err
 		}
 	}
-	fmt.Println("Packaged:", target)
+	printSuccess("Packaged: %s", target)
 	return nil
 }
 

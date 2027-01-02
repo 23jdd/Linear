@@ -4,7 +4,6 @@
 package main
 
 import (
-	"log"
 	"os"
 
 	"github.com/23jdd/Linear/internal/desktopcli"
@@ -12,6 +11,7 @@ import (
 
 func main() {
 	if err := desktopcli.Run(os.Args[1:]); err != nil {
-		log.Fatal(err)
+		desktopcli.PrintError(err)
+		os.Exit(1)
 	}
 }

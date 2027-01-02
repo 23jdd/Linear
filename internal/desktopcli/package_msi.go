@@ -145,7 +145,7 @@ func buildMSI(ctx context.Context, wix, bundle, stage, target string, c Config, 
 	if err = os.WriteFile(path, []byte(source), 0644); err != nil {
 		return err
 	}
-	fmt.Println("Building MSI with WiX...")
+	printInfo("Building MSI with WiX...")
 	cmd := exec.CommandContext(ctx, wix, "build", "-arch", arch, "-o", target, path)
 	cmd.Dir = stage
 	cmd.Stdout = os.Stdout

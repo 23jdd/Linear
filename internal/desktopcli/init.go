@@ -63,6 +63,7 @@ func initProject(directory string) error {
 			return err
 		}
 	}
-	fmt.Println("Created", root, "\nIf needed: go get github.com/23jdd/Linear; then linear generate; go mod tidy; linear dev")
+	printSuccess("Created %s", root)
+	printHint("If needed: go get github.com/23jdd/Linear; then linear generate; go mod tidy; linear dev")
 	return nil
 }
