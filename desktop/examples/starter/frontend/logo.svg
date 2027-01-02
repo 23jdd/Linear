@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" role="img" aria-labelledby="title description">
+  <title id="title">Linear UI</title>
+  <desc id="description">An indigo layout mark composed of three rounded interface panels.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#242234"/>
+      <stop offset="1" stop-color="#15151F"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#B5A9FF"/>
+      <stop offset="1" stop-color="#7765F2"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="152" height="152" rx="34" fill="url(#background)" stroke="#45415D" stroke-width="2"/>
+  <rect x="30" y="30" width="40" height="100" rx="13" fill="url(#accent)"/>
+  <rect x="82" y="30" width="48" height="43" rx="13" fill="#322C4D" stroke="#8E7FEA" stroke-width="2.5"/>
+  <circle cx="106" cy="51.5" r="6" fill="#C4BAFF"/>
+  <rect x="82" y="85" width="48" height="45" rx="13" fill="#F0EDFF"/>
+</svg>

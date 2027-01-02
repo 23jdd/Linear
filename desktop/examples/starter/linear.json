@@ -1,0 +1,19 @@
+{
+  "name": "linear-starter",
+  "native": ".",
+  "frontend": "./frontend",
+  "assets": "assets",
+  "bindings": "frontend/bindings/bindings_gen.go",
+  "services": [
+    {
+      "package": "./services",
+      "type": "StarterService"
+    }
+  ],
+  "package": {
+    "version": "0.1.0",
+    "publisher": "Linear",
+    "format": "zip",
+    "backend": "webview2"
+  }
+}
