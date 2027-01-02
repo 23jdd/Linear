@@ -32,6 +32,8 @@ Linear 是一个基于 Go WebAssembly 的命令式 Web UI 组件库，底层使�
 - **丰富组件** — 表单、数据表格、图表、虚拟列表、菜单、弹窗和应用路由。
 - **视觉系统** — 支持亮色、暗色、系统主题、自定义图标、渐变、阴影和动画。
 
+内置 **10 套主题**（Light、Dark、Graphite、Midnight、Ocean、Forest、Plum、Sand、Rose、HighContrast）及 System 模式。调用 `ui.SetTheme(ui.Ocean)` 切换，使用 `ui.ThemeSelect()` 提供下拉选择器。支持自定义调色板，详见 [主题文档](docs/application.md)。
+
 ## 快速开始
 
 需要 Go 1.27 或以上版本，以及支持 WebAssembly 的浏览器。
@@ -93,7 +95,7 @@ go run github.com/23jdd/Linear/cmd/linear .
 | 类别 | 组件 |
 | --- | --- |
 | 布局 | Box、Flex、Row、Column、Stack、Grid、Container、Scroll、Spacer、Card、Header、Sidebar |
-| 基础 | Text、Label、Heading、RichText、Span、LineBreak、InlineImage、Link、RouteLink、Button、IconButton、Icon、Badge、Avatar、Separator、Skeleton、Kbd、Tooltip、Progress、Alert、EmptyState、ThemeToggle |
+| 基础 | Text、Label、Heading、RichText、Span、LineBreak、InlineImage、Link、RouteLink、Button、IconButton、Icon、Badge、Avatar、Separator、Skeleton、Kbd、Tooltip、Progress、Alert、EmptyState、ThemeToggle、ThemeSelect |
 | 输入 | Input、Textbox、Textarea、DatePicker、NumberInput、Select、Combobox、Checkbox、Radio、RadioGroup、Switch、Slider、FileUpload、OpenFileDialog、OpenDirectoryDialog、Form |
 | 数据 | Table、DataGrid（虚拟滚动、排序、列宽调整、编辑）、List、Tree、Accordion、Tabs、Breadcrumb、Pagination、VirtualList |
 | 桌面 | MenuBar、ToolBar、StatusBar、ColorPicker、PropertyGrid、Timeline、Calendar、Carousel、SplitButton、NumberSlider |

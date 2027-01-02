@@ -90,12 +90,42 @@ ui.Row(
 ui.SetTheme(ui.System) // 跟随操作系统
 ui.SetTheme(ui.Light)
 ui.SetTheme(ui.Dark)
+ui.SetTheme(ui.Ocean)
 
 mode := ui.CurrentTheme()
 fmt.Println(mode)
 ui.ToggleTheme()
 toggle := ui.ThemeToggle()
+selector := ui.ThemeSelect()
 ```
+
+Linear 内置 10 套调色板，另有 System 自动跟随系统的模式。
+
+| 主题 | 风格 | 背景色 | 主强调色 |
+|---|---|---|---|
+| `ui.Light` | 浅色 | `#f7f8fb` | `#535ab8` |
+| `ui.Dark` | 深色 | `#171a22` | `#9298f5` |
+| `ui.Graphite` | 中性石墨灰 | `#181818` | `#b8c0cd` |
+| `ui.Midnight` | 午夜蓝 | `#0e1220` | `#91a8ff` |
+| `ui.Ocean` | 深海青 | `#0e1c24` | `#5fd3eb` |
+| `ui.Forest` | 森林绿 | `#111e17` | `#81d8a0` |
+| `ui.Plum` | 深梅紫 | `#201725` | `#d3a3fa` |
+| `ui.Sand` | 暖沙米白 | `#f6f1e9` | `#93552b` |
+| `ui.Rose` | 浅玫瑰粉 | `#fcf2f4` | `#ad4261` |
+| `ui.HighContrast` | 黑底高对比度 | `#000000` | `#ffe66d` |
+| `ui.System` | 跟随操作系统 | 自动 | 自动 |
+
+`ThemeSelect()` 是可直接挂载的主题下拉选择器，包含所有模式；选择后立即切换应用主题，调用 `SetTheme` 也会同步已经挂载的主题选择器。可以通过 `AvailableThemes()` 获取完整的 `[]Theme`，并用 `theme.Name()` 获取显示名称。
+
+```go
+ui.Run(ui.Column(
+    ui.ThemeSelect(),
+    ui.Button("Primary"),
+    ui.Input("Name"),
+).Gap(12).Padding(20))
+```
+
+`ToggleTheme()` 保留明暗快速切换的行为：深色预设切至 Light，浅色预设切至 Dark；System 根据系统当前模式切换。使用未知主题值时 `SetTheme` 回退到 System。自定义调色板覆盖不因切换预设而丢失。
 
 SetTheme 立即修改应用全局主题，已经挂载的使用主题色的组件也会随之变化。手动指定了颜色的控件仍使用指定值。
 
@@ -145,7 +175,7 @@ ui.SetThemePalette(ui.ThemePalette{
 ui.ResetThemePalette()
 ```
 
-ThemePalette 是全局配置，与 Light/Dark/System 模式独立。切换模式不会清除覆盖。ResetThemePalette 恢复内置调色板。若希望不同模式采用不同自定义颜色，由应用切换时显式更新调色板。
+ThemePalette 是全局配置，与内置主题模式独立。切换模式不会清除覆盖。ResetThemePalette 恢复内置调色板。若希望不同模式采用不同自定义颜色，由应用切换时显式更新调色板。
 控件级外观通过 [Widget 属性](widget.md) 修改；当前没有子树独立主题。图表系列配色由图表数据配置控制。
 
 ## LocalStorage

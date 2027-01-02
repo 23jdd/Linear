@@ -3,11 +3,11 @@
  --lu-chart-1:#6269c8;--lu-chart-2:#27998e;--lu-chart-3:#de9a45;--lu-chart-4:#ce6787;
  --lu-chart-5:#4e8ec8;--lu-chart-6:#8a6bc4;--lu-chart-7:#79869b;--lu-chart-8:#92b359;
 }
-:root[data-theme="dark"]{
+:root:is([data-theme="dark"],[data-theme="graphite"],[data-theme="midnight"],[data-theme="ocean"],[data-theme="forest"],[data-theme="plum"],[data-theme="high-contrast"]){
  --lu-chart-1:#a0a6ff;--lu-chart-2:#63c9b9;--lu-chart-3:#eeb768;--lu-chart-4:#ef91ac;
  --lu-chart-5:#8cbbf0;--lu-chart-6:#bb9cec;--lu-chart-7:#9caac0;--lu-chart-8:#b7cf81;
 }
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="dark"]){
+@media(prefers-color-scheme:dark){:root:not([data-theme]){
  --lu-chart-1:#a0a6ff;--lu-chart-2:#63c9b9;--lu-chart-3:#eeb768;--lu-chart-4:#ef91ac;
  --lu-chart-5:#8cbbf0;--lu-chart-6:#bb9cec;--lu-chart-7:#9caac0;--lu-chart-8:#b7cf81;
 }}

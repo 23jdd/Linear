@@ -65,10 +65,62 @@ const (
 type Theme string
 
 const (
-	System Theme = ""
-	Light  Theme = "light"
-	Dark   Theme = "dark"
+	System       Theme = ""
+	Light        Theme = "light"
+	Dark         Theme = "dark"
+	Graphite     Theme = "graphite"
+	Midnight     Theme = "midnight"
+	Ocean        Theme = "ocean"
+	Forest       Theme = "forest"
+	Plum         Theme = "plum"
+	Sand         Theme = "sand"
+	Rose         Theme = "rose"
+	HighContrast Theme = "high-contrast"
 )
+
+// AvailableThemes returns the selectable modes, including System, in display order.
+func AvailableThemes() []Theme {
+	return []Theme{System, Light, Dark, Graphite, Midnight, Ocean, Forest, Plum, Sand, Rose, HighContrast}
+}
+
+// Name returns the human-readable label of a built-in theme.
+func (t Theme) Name() string {
+	switch t {
+	case System:
+		return "System"
+	case Light:
+		return "Light"
+	case Dark:
+		return "Dark"
+	case Graphite:
+		return "Graphite"
+	case Midnight:
+		return "Midnight"
+	case Ocean:
+		return "Ocean"
+	case Forest:
+		return "Forest"
+	case Plum:
+		return "Plum"
+	case Sand:
+		return "Sand"
+	case Rose:
+		return "Rose"
+	case HighContrast:
+		return "High Contrast"
+	default:
+		return string(t)
+	}
+}
+
+func darkTheme(t Theme) bool {
+	switch t {
+	case Dark, Graphite, Midnight, Ocean, Forest, Plum, HighContrast:
+		return true
+	default:
+		return false
+	}
+}
 
 type InputType string
 

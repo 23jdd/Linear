@@ -1,0 +1,61 @@
+/* Named palettes extend the appropriate base light or dark palette. Semantic
+   status tokens retain that mode's accessible colors; brand, surfaces and
+   focus colors are selected per theme. Inline ThemePalette overrides win. */
+:root[data-theme="graphite"] {
+ --lu-bg:#181818; --lu-surface:#222222; --lu-surface-raised:#2c2c2c; --lu-subtle:#303030;
+ --lu-border:#3b3b3b; --lu-border-strong:#595959; --lu-text:#f1f1f1; --lu-muted:#b0b0b0;
+ --lu-accent:#b8c0cd; --lu-accent-hover:#d1d6df; --lu-accent-soft:#383d45; --lu-accent-ink:#d2d8e2;
+ --lu-primary:#4b5563; --lu-primary-hover:#414a57; --lu-primary-text:#fff;
+ --lu-focus:#c4ccd8; --lu-chart-1:#b8c0cd;
+}
+:root[data-theme="midnight"] {
+ --lu-bg:#0e1220; --lu-surface:#161c2d; --lu-surface-raised:#202940; --lu-subtle:#242d43;
+ --lu-border:#303b55; --lu-border-strong:#4d5c7c; --lu-text:#edf1ff; --lu-muted:#a7b2cc;
+ --lu-accent:#91a8ff; --lu-accent-hover:#b0beff; --lu-accent-soft:#293961; --lu-accent-ink:#b4c4ff;
+ --lu-primary:#405dbf; --lu-primary-hover:#344fa9; --lu-primary-text:#fff;
+ --lu-focus:#a7baff; --lu-chart-1:#91a8ff;
+}
+:root[data-theme="ocean"] {
+ --lu-bg:#0e1c24; --lu-surface:#152833; --lu-surface-raised:#1d3541; --lu-subtle:#203c48;
+ --lu-border:#304c59; --lu-border-strong:#496b79; --lu-text:#e6f5fa; --lu-muted:#a2bdc7;
+ --lu-accent:#5fd3eb; --lu-accent-hover:#8de5f5; --lu-accent-soft:#224753; --lu-accent-ink:#a0ebf7;
+ --lu-primary:#086e89; --lu-primary-hover:#09586f; --lu-primary-text:#fff;
+ --lu-focus:#6fdef2; --lu-chart-1:#5fd3eb;
+}
+:root[data-theme="forest"] {
+ --lu-bg:#111e17; --lu-surface:#192b21; --lu-surface-raised:#243b2e; --lu-subtle:#284032;
+ --lu-border:#364e3f; --lu-border-strong:#526e5d; --lu-text:#eef6ef; --lu-muted:#abc1af;
+ --lu-accent:#81d8a0; --lu-accent-hover:#a3e9b9; --lu-accent-soft:#2b4936; --lu-accent-ink:#a8e9bc;
+ --lu-primary:#286947; --lu-primary-hover:#22583c; --lu-primary-text:#fff;
+ --lu-focus:#9de5b5; --lu-chart-1:#81d8a0;
+}
+:root[data-theme="plum"] {
+ --lu-bg:#201725; --lu-surface:#2c2034; --lu-surface-raised:#392a45; --lu-subtle:#3f2f4b;
+ --lu-border:#4a3857; --lu-border-strong:#685178; --lu-text:#f4ebfa; --lu-muted:#bfaacb;
+ --lu-accent:#d3a3fa; --lu-accent-hover:#e5c2ff; --lu-accent-soft:#51375f; --lu-accent-ink:#eccbff;
+ --lu-primary:#7845a9; --lu-primary-hover:#693993; --lu-primary-text:#fff;
+ --lu-focus:#ddb2ff; --lu-chart-1:#d3a3fa;
+}
+:root[data-theme="sand"] {
+ --lu-bg:#f6f1e9; --lu-surface:#fffcf6; --lu-surface-raised:#fffefa; --lu-subtle:#eee5d7;
+ --lu-border:#d9cbb8; --lu-border-strong:#b9a58b; --lu-text:#392d22; --lu-muted:#75614e;
+ --lu-accent:#93552b; --lu-accent-hover:#7f4620; --lu-accent-soft:#f3dfc7; --lu-accent-ink:#77421e;
+ --lu-primary:#93552b; --lu-primary-hover:#7f4620; --lu-primary-text:#fff;
+ --lu-focus:#9a592d; --lu-chart-1:#93552b;
+}
+:root[data-theme="rose"] {
+ --lu-bg:#fcf2f4; --lu-surface:#fffbfc; --lu-surface-raised:#fff; --lu-subtle:#f7e6eb;
+ --lu-border:#e8ced7; --lu-border-strong:#cda7b5; --lu-text:#402b34; --lu-muted:#795560;
+ --lu-accent:#ad4261; --lu-accent-hover:#94354f; --lu-accent-soft:#f9dfe7; --lu-accent-ink:#91324e;
+ --lu-primary:#ad4261; --lu-primary-hover:#94354f; --lu-primary-text:#fff;
+ --lu-focus:#b54a6a; --lu-chart-1:#ad4261;
+}
+:root[data-theme="high-contrast"] {
+ --lu-bg:#000; --lu-surface:#0a0a0a; --lu-surface-raised:#171717; --lu-subtle:#222;
+ --lu-border:#aaa; --lu-border-strong:#e0e0e0; --lu-text:#fff; --lu-muted:#d4d4d4;
+ --lu-accent:#ffe66d; --lu-accent-hover:#fff4a3; --lu-accent-soft:#3c3210; --lu-accent-ink:#fff0a1;
+ --lu-primary:#0047cc; --lu-primary-hover:#003cb1; --lu-primary-text:#fff;
+ --lu-success:#a5ffbf; --lu-success-soft:#092813; --lu-warning:#ffe66d; --lu-warning-soft:#322800;
+ --lu-error:#ffabb8; --lu-error-soft:#390e18; --lu-info:#a6d9ff; --lu-info-soft:#092638;
+ --lu-focus:#ffe66d; --lu-shadow:0 0 0 1px #aaa; --lu-chart-1:#ffe66d;
+}

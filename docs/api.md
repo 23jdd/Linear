@@ -2521,6 +2521,8 @@ type ThemePalette struct {
 func SetThemePalette(p ThemePalette)
 
 func ResetThemePalette()
+
+func ThemeSelect() *SelectWidget
 ```
 
 ## typography_wasm.go
@@ -2677,10 +2679,22 @@ const (
 type Theme string
 
 const (
-	System Theme = ""
-	Light  Theme = "light"
-	Dark   Theme = "dark"
+	System       Theme = ""
+	Light        Theme = "light"
+	Dark         Theme = "dark"
+	Graphite     Theme = "graphite"
+	Midnight     Theme = "midnight"
+	Ocean        Theme = "ocean"
+	Forest       Theme = "forest"
+	Plum         Theme = "plum"
+	Sand         Theme = "sand"
+	Rose         Theme = "rose"
+	HighContrast Theme = "high-contrast"
 )
+
+func AvailableThemes() []Theme
+
+func (t Theme) Name() string
 
 type InputType string
 

@@ -192,7 +192,7 @@ func main() {
 	desktopCard := section("Desktop controls", desktopGrid)
 
 	panels := ui.Grid(3, foundation, inputs, data, navigation, appearance, interactions).Gap(10)
-	header := ui.Header("Linear UI — Component showcase", status, button("Update chart", func() { line.SetSeriesValue(0, 4, 15) }), ui.ThemeToggle().Size(ui.Small)).SetDescription("Go WebAssembly · Imperative components")
+	header := ui.Header("Linear UI — Component showcase", status, button("Update chart", func() { line.SetSeriesValue(0, 4, 15) }), ui.ThemeSelect().WidthPx(135)).SetDescription("Go WebAssembly · Imperative components")
 	root := ui.Container(ui.Column(header, panels, chartCard, desktopCard, dialog, drawer, commands, ui.ToastRegion()).Gap(10)).MaxWidth(ui.Px(1920)).FillWidth().Padding(12)
 	// Reflow on smaller screens, without shrinking text or clipping components.
 	root.OnSizeChanged(func(size ui.LayoutSize) {

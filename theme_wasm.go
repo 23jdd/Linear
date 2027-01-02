@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// ThemePalette contains optional color overrides for the active light/dark/system
+// ThemePalette contains optional color overrides for the active built-in theme
 // mode. Zero Color values leave the built-in theme token unchanged. Explicit
 // RGBA(0) can be used for transparent colors.
 type ThemePalette struct {
@@ -74,3 +74,16 @@ func SetThemePalette(p ThemePalette) {
 	}
 }
 func ResetThemePalette() { SetThemePalette(ThemePalette{}) }
+
+// ThemeSelect creates a native selection control with all built-in themes and
+// System. Changing the selection updates the application-wide theme.
+func ThemeSelect() *SelectWidget {
+	options := make([]Option, 0, len(AvailableThemes()))
+	for _, theme := range AvailableThemes() {
+		options = append(options, Option{Value: string(theme), Label: theme.Name()})
+	}
+	w := Select("", options...).SetValue(string(CurrentTheme()))
+	w.on("theme:change", w.control, "change", func(dom.Event) { SetTheme(Theme(w.Value())) })
+	w.control.Attr("data-linear-theme-select", "").Attr("aria-label", "Theme")
+	return w
+}

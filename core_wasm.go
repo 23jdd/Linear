@@ -283,7 +283,7 @@ var nextID uint64
 
 func uniqueID(prefix string) string { nextID++; return fmt.Sprintf("linear-%s-%d", prefix, nextID) }
 
-//go:embed assets/ui.css assets/advanced.css assets/chart.css assets/scroll.css assets/desktop.css assets/dock.css
+//go:embed assets/ui.css assets/advanced.css assets/chart.css assets/scroll.css assets/desktop.css assets/dock.css assets/themes.css
 var themeFiles embed.FS
 
 const runtimeCSS = `
@@ -313,7 +313,7 @@ func installTheme() {
 		return
 	}
 	var all strings.Builder
-	for _, name := range []string{"assets/ui.css", "assets/advanced.css", "assets/chart.css", "assets/scroll.css", "assets/desktop.css", "assets/dock.css"} {
+	for _, name := range []string{"assets/ui.css", "assets/advanced.css", "assets/chart.css", "assets/scroll.css", "assets/desktop.css", "assets/dock.css", "assets/themes.css"} {
 		b, err := themeFiles.ReadFile(name)
 		if err != nil {
 			panic(err)
@@ -327,10 +327,30 @@ func installTheme() {
 }
 func SetTheme(value Theme) {
 	root := dom.Query("html")
+	// An unrecognized persisted preference falls back to System.
+	valid := false
+	for _, theme := range AvailableThemes() {
+		if value == theme {
+			valid = true
+			break
+		}
+	}
+	if !valid {
+		value = System
+	}
 	if value == System {
 		root.RemoveAttr("data-theme")
 	} else {
 		root.Attr("data-theme", string(value))
+	}
+	// ThemeSelect uses plain native select controls, not a reactive runtime.
+	// Keep mounted selectors consistent when the application calls SetTheme.
+	syncThemeSelectors(root, value)
+}
+
+func syncThemeSelectors(root dom.Element, value Theme) {
+	for _, selectNode := range root.QueryAll("select[data-linear-theme-select]") {
+		selectNode.Value(string(value))
 	}
 }
 func CurrentTheme() Theme {
@@ -349,7 +369,7 @@ func ToggleTheme() {
 			current = Light
 		}
 	}
-	if current == Dark {
+	if darkTheme(current) {
 		SetTheme(Light)
 	} else {
 		SetTheme(Dark)
@@ -365,6 +385,7 @@ func Mount(root Component) {
 		body.Children(app)
 	}
 	replaceComponentChildren(app, children([]Component{root})...)
+	syncThemeSelectors(app, CurrentTheme())
 	for _, cancel := range mountedCancel {
 		cancel()
 	}
