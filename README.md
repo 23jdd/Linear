@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/23jdd/Linear/actions/workflows/ci.yml"><img src="https://github.com/23jdd/Linear/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  &nbsp; Go 1.27+ &nbsp;·&nbsp; WebAssembly &nbsp;·&nbsp; Windows Desktop
+  &nbsp; Go 1.27+ &nbsp;·&nbsp; WebAssembly &nbsp;·&nbsp; Windows Desktop &nbsp;·&nbsp; <a href="LICENSE">MIT License</a>
 </p>
 
 <p align="center">
@@ -384,3 +384,7 @@ go run ./cmd/linear ./examples/workspace
 ```
 
 详见 [DockLayout 与浏览器工作区](docs/workspace.md)。
+
+## 许可证
+
+Linear 使用 [MIT License](LICENSE) 开源协议。
