@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="660" viewBox="0 0 1120 660" role="img" aria-labelledby="title description">
+  <title id="title">Linear Desktop — build and runtime flow</title>
+  <desc id="description">Go source is analyzed to generate typed WASM bindings, compiled to WASM and native executable, and packaged. At runtime the browser window runs Linear UI WASM and communicates with an authenticated loopback Native Go HTTP server using MessagePack RPC and resource URLs.</desc>
+  <defs>
+    <linearGradient id="surface" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#222031"/>
+      <stop offset="1" stop-color="#161620"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#B5A9FF"/>
+      <stop offset="1" stop-color="#7765F2"/>
+    </linearGradient>
+    <marker id="build-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0 L7 3.5 L0 7 L1.7 3.5 Z" fill="#9387D2"/>
+    </marker>
+    <marker id="rpc-arrow" markerWidth="6" markerHeight="6" refX="5.2" refY="3" orient="auto-start-reverse" markerUnits="strokeWidth">
+      <path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#AB9BFF"/>
+    </marker>
+    <marker id="resource-arrow" markerWidth="6" markerHeight="6" refX="5.2" refY="3" orient="auto-start-reverse" markerUnits="strokeWidth">
+      <path d="M0 0 L6 3 L0 6 L1.5 3 Z" fill="#71D6BA"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Inter, Arial, sans-serif; fill: #F2EFFB; }
+      .headline { font-size: 26px; font-weight: 700; letter-spacing: -.55px; }
+      .section { font-size: 14px; font-weight: 650; letter-spacing: 1.4px; fill: #B5A9FF; }
+      .node-title { font-size: 17px; font-weight: 600; }
+      .panel-title { font-size: 20px; font-weight: 650; letter-spacing: -.25px; }
+      .label { font-size: 14px; fill: #ACA8BE; }
+      .sub { font-size: 13px; fill: #A6A1B9; }
+      .rpc { font-size: 14px; font-weight: 650; fill: #C5B9FF; }
+      .resource { font-size: 14px; font-weight: 650; fill: #87E2C8; }
+      .card { fill: #282638; stroke: #46415C; stroke-width: 1; }
+      .inner { fill: #232234; stroke: #494263; stroke-width: 1; }
+      .build-link { fill: none; stroke: #9387D2; stroke-width: 1.6; marker-end: url(#build-arrow); }
+      .connector { fill: none; stroke-width: 1.8; stroke-linecap: round; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="1118" height="658" rx="20" fill="url(#surface)" stroke="#3E3A53"/>
+
+  <!-- Project identity -->
+  <g transform="translate(27 23)">
+    <rect width="43" height="43" rx="10" fill="#302A46" stroke="#5A4F87"/>
+    <rect x="8" y="8" width="11" height="27" rx="3" fill="url(#accent)"/>
+    <rect x="23" y="8" width="12" height="12" rx="3" fill="#55477E" stroke="#A896F5"/>
+    <rect x="23" y="24" width="12" height="11" rx="3" fill="#E3DEFF"/>
+  </g>
+  <text x="83" y="42" class="headline">Linear Desktop</text>
+  <text x="84" y="62" class="label">Go application development · from source to native distribution</text>
+  <path d="M27 80 H1093" stroke="#3E3A50"/>
+
+  <!-- Build pipeline -->
+  <text x="27" y="104" class="section">BUILD &amp; PACKAGE</text>
+  <text x="1093" y="104" class="sub" text-anchor="end">linear generate / build / package</text>
+
+  <g>
+    <rect x="27" y="120" width="194" height="92" rx="10" class="card"/>
+    <rect x="27" y="121" width="3" height="90" rx="1.5" fill="#A99AF9"/>
+    <text x="43" y="147" class="node-title">Go project</text>
+    <text x="43" y="170" class="sub">Linear UI source</text>
+    <text x="43" y="190" class="sub">Native service source</text>
+
+    <path d="M226 166 H240" class="build-link"/>
+    <rect x="245" y="120" width="194" height="92" rx="10" class="card"/>
+    <text x="260" y="147" class="node-title">Generate client</text>
+    <text x="260" y="170" class="sub">Go type analysis</text>
+    <text x="260" y="190" class="sub">Models · Service / Method IDs</text>
+
+    <path d="M444 166 H458" class="build-link"/>
+    <rect x="463" y="120" width="194" height="92" rx="10" class="card"/>
+    <text x="478" y="147" class="node-title">Build WASM</text>
+    <text x="478" y="170" class="sub">Go WASM · gzip</text>
+    <text x="478" y="190" class="sub">wasm_exec.js · assets</text>
+
+    <path d="M662 166 H676" class="build-link"/>
+    <rect x="681" y="120" width="194" height="92" rx="10" class="card"/>
+    <text x="696" y="147" class="node-title">Build native</text>
+    <text x="696" y="170" class="sub">Go services + HTTP host</text>
+    <text x="696" y="190" class="sub">Embed WASM assets</text>
+
+    <path d="M880 166 H894" class="build-link"/>
+    <rect x="899" y="120" width="194" height="92" rx="10" fill="#322B4A" stroke="#7665BD"/>
+    <text x="914" y="147" class="node-title">Package</text>
+    <text x="914" y="170" class="sub" fill="#C7BDEF">EXE · ZIP · Portable</text>
+    <text x="914" y="190" class="sub" fill="#C7BDEF">MSI (WiX Toolset)</text>
+  </g>
+
+  <path d="M996 212 V246" class="build-link"/>
+  <text x="984" y="233" class="sub" text-anchor="end">Launch</text>
+
+  <!-- Runtime enclosure. Window processes may be embedded or external. -->
+  <rect x="27" y="251" width="1066" height="382" rx="14" fill="#1B1A28" stroke="#46415D"/>
+  <text x="45" y="278" class="section">RUNTIME</text>
+  <text x="1075" y="278" class="sub" text-anchor="end">Authenticated local HTTP · no JavaScript binding</text>
+
+  <!-- Browser side -->
+  <rect x="45" y="292" width="375" height="323" rx="12" fill="#201E30" stroke="#51486E"/>
+  <g transform="translate(62 309)" fill="none" stroke="#B5A9FF" stroke-width="1.6" stroke-linecap="round">
+    <rect width="23" height="19" rx="3"/>
+    <path d="M0 6 H23"/>
+    <path d="M4 3 H6 M9 3 H11"/>
+  </g>
+  <text x="96" y="325" class="panel-title">Window host</text>
+  <text x="63" y="346" class="sub">WebView2 · Chrome App Mode · CEF</text>
+  <text x="63" y="364" class="sub">Embedded or external process</text>
+
+  <rect x="62" y="377" width="341" height="64" rx="8" fill="#342D4E" stroke="#7868B5"/>
+  <rect x="74" y="391" width="5" height="35" rx="2.5" fill="url(#accent)"/>
+  <text x="91" y="402" class="node-title">Linear UI · Go WASM</text>
+  <text x="91" y="424" class="sub">Widgets · Events · Imperative updates</text>
+
+  <rect x="62" y="456" width="341" height="61" rx="8" class="inner"/>
+  <text x="77" y="480" class="node-title">Typed WASM client</text>
+  <text x="77" y="501" class="sub">Browser Fetch · MessagePack codec</text>
+
+  <rect x="62" y="533" width="341" height="64" rx="8" fill="#203136" stroke="#3D6E65"/>
+  <text x="77" y="557" class="node-title">Resource URLs</text>
+  <text x="77" y="579" class="sub">Image · Video · Audio · Downloads</text>
+  <path d="M232 441 V456" stroke="#73679E" stroke-width="1.2"/>
+  <path d="M62 409 H53 V565 H62" fill="none" stroke="#508D80" stroke-width="1.2"/>
+
+  <!-- Native side -->
+  <rect x="700" y="292" width="375" height="323" rx="12" fill="#201E30" stroke="#51486E"/>
+  <g transform="translate(717 307)" fill="none" stroke="#B5A9FF" stroke-width="1.6" stroke-linecap="round">
+    <rect width="23" height="9" rx="2.5"/>
+    <rect y="12" width="23" height="9" rx="2.5"/>
+    <path d="M5 4.5 H7 M5 16.5 H7 M14 4.5 H19 M14 16.5 H19"/>
+  </g>
+  <text x="751" y="325" class="panel-title">Native Go process</text>
+  <text x="718" y="346" class="sub">Application logic · Window lifecycle</text>
+  <text x="718" y="364" class="sub">Random loopback port · Session authentication</text>
+
+  <rect x="717" y="377" width="341" height="64" rx="8" fill="#342D4E" stroke="#7868B5"/>
+  <rect x="729" y="391" width="5" height="35" rx="2.5" fill="url(#accent)"/>
+  <text x="746" y="402" class="node-title">Local HTTP server</text>
+  <text x="746" y="424" class="sub">WASM assets · RPC &amp; resource routing</text>
+
+  <rect x="717" y="456" width="341" height="61" rx="8" class="inner"/>
+  <text x="732" y="480" class="node-title">RPC registry → Native services</text>
+  <text x="732" y="501" class="sub">Registered Go methods · System APIs</text>
+
+  <rect x="717" y="533" width="341" height="64" rx="8" fill="#203136" stroke="#3D6E65"/>
+  <text x="732" y="557" class="node-title">Resource store</text>
+  <text x="732" y="579" class="sub">Files · Embed FS · Bytes · Streams</text>
+  <path d="M887 441 V456" stroke="#73679E" stroke-width="1.2"/>
+  <path d="M1058 409 H1067 V565 H1058" fill="none" stroke="#508D80" stroke-width="1.2"/>
+
+  <!-- Loopback HTTP transport. The labels describe the two routes. -->
+  <text x="560" y="392" class="node-title" text-anchor="middle">Loopback HTTP</text>
+  <text x="560" y="412" class="sub" text-anchor="middle">127.0.0.1 · Same origin</text>
+
+  <path d="M428 486 H692" class="connector" stroke="#AB9BFF" marker-start="url(#rpc-arrow)" marker-end="url(#rpc-arrow)"/>
+  <rect x="463" y="459" width="194" height="21" rx="10" fill="#28233D"/>
+  <text x="560" y="474" class="rpc" text-anchor="middle">HTTP RPC · MessagePack</text>
+  <text x="560" y="506" class="sub" text-anchor="middle">Service ID + Method ID</text>
+
+  <path d="M428 565 H692" class="connector" stroke="#71D6BA" marker-start="url(#resource-arrow)" marker-end="url(#resource-arrow)"/>
+  <rect x="490" y="539" width="140" height="21" rx="10" fill="#203136"/>
+  <text x="560" y="554" class="resource" text-anchor="middle">HTTP resources</text>
+  <text x="560" y="585" class="sub" text-anchor="middle">GET · Range · Upload</text>
+</svg>

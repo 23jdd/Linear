@@ -1,0 +1,15 @@
+{
+  "name": "linear-desktop-demo",
+  "native": ".",
+  "frontend": "./frontend",
+  "assets": "assets",
+  "bindings": "frontend/bindings/bindings_gen.go",
+  "services": [{"package": "./services", "type": "UserService"}],
+  "package": {
+    "format": "zip",
+    "backend": "webview2",
+    "version": "0.1.0",
+    "publisher": "Linear",
+    "id": "io.github.23jdd.linear.demo"
+  }
+}

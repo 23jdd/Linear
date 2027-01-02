@@ -13,6 +13,37 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  desktop-windows:
+    name: Desktop Windows build and native tests
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Test Desktop HTTP runtime and CLI
+        run: go test ./desktop/... ./internal/...
+      - name: Build self-contained Desktop example
+        run: go run ./cmd/linear build -dir ./desktop/examples/native
+      - name: Package Desktop release
+        run: go run ./cmd/linear package -dir ./desktop/examples/native -format zip -no-build
+      - name: Upload Windows application
+        uses: actions/upload-artifact@v4
+        with:
+          name: linear-desktop-windows
+          path: desktop/examples/native/dist/*.exe
+          if-no-files-found: error
+      - name: Upload Desktop release package
+        uses: actions/upload-artifact@v4
+        with:
+          name: linear-desktop-package-windows
+          path: desktop/examples/native/dist/packages/*
+          if-no-files-found: error
+
   native:
     name: Native tests and documentation
     runs-on: ubuntu-24.04

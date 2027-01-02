@@ -1,0 +1,1 @@
+The Linear CLI builds and embeds the WASM application here.

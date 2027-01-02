@@ -8,11 +8,12 @@
 
 <p align="center">
   <a href="https://github.com/23jdd/Linear/actions/workflows/ci.yml"><img src="https://github.com/23jdd/Linear/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  &nbsp; Go 1.27+ &nbsp;·&nbsp; WebAssembly
+  &nbsp; Go 1.27+ &nbsp;·&nbsp; WebAssembly &nbsp;·&nbsp; Windows Desktop
 </p>
 
 <p align="center">
   <a href="#快速开始">快速开始</a> ·
+  <a href="#linear-desktop">Desktop</a> ·
   <a href="#组件总览">组件总览</a> ·
   <a href="#示例">示例</a> ·
   <a href="docs/components.md">开发文档</a>
@@ -21,6 +22,8 @@
 Linear 是一个基于 Go WebAssembly 的命令式 Web UI 组件库，底层使用 [23jdd/dom](https://github.com/23jdd/dom)，采用独立的简洁视觉主题。它以 WPF、Swing、Slint 的桌面 GUI 编程体验为目标：创建控件、设置属性、注册事件，然后直接更新控件。
 
 **应用开发只需要 Go。** 不需要编写 HTML、CSS 或 JavaScript，不依赖 npm、响应式状态系统或虚拟 DOM。
+
+同一套 Linear UI 可以直接运行在浏览器，也可以通过 **Linear Desktop** 内嵌到 Windows 原生应用中，使用 Native Go 服务访问本地文件和系统能力。
 
 ![Linear UI Component Showcase](docs/showcase.jpg)
 
@@ -31,6 +34,7 @@ Linear 是一个基于 Go WebAssembly 的命令式 Web UI 组件库，底层使�
 - **自定义控件** — 使用 `Box`、Canvas、ClipPath、实际尺寸测量和指针事件组合自己的控件。
 - **丰富组件** — 表单、数据表格、图表、虚拟列表、菜单、弹窗和应用路由。
 - **视觉系统** — 支持亮色、暗色、系统主题、自定义图标、渐变、阴影和动画。
+- **桌面运行时** — Go WASM UI + Native Go，提供类型安全的 HTTP MessagePack RPC、资源系统、原生窗口控制、热重载与应用发布。
 
 内置 **10 套主题**（Light、Dark、Graphite、Midnight、Ocean、Forest、Plum、Sand、Rose、HighContrast）及 System 模式。调用 `ui.SetTheme(ui.Ocean)` 切换，使用 `ui.ThemeSelect()` 提供下拉选择器。支持自定义调色板，详见 [主题文档](docs/application.md)。
 
@@ -89,6 +93,151 @@ go run github.com/23jdd/Linear/cmd/linear .
 ```
 
 普通 Go 变量不会自动更新 UI；需要更新哪个控件，就直接调用其方法。
+
+## Linear Desktop
+
+**使用同一套 Linear UI 开发桌面应用。** Linear Desktop 将 Go WASM 前端作为资源嵌入 Native Go 程序，由本地 HTTP Server 提供页面、RPC 和资源访问，不使用 WebView JavaScript Binding，也不需要额外的前端技术栈。
+
+![Linear Desktop build and runtime flow](docs/desktop-flow.svg)
+
+### 核心能力
+
+| 模块 | 说明 |
+| --- | --- |
+| Native Service | 直接注册 Go 服务，使用 HTTP + MessagePack 通信，自动管理端口、会话鉴权与生命周期 |
+| Code Generation | 从 Go Service 生成类型安全的 WASM Client、Model、Service ID 和 Method ID，无需另写 IDL |
+| Resource System | 将本地文件、内存数据、嵌入资源和流转换为 HTTP URL，支持 MIME、Range、上传与下载 |
+| Window System | 多窗口、无标题栏、自定义标题栏、窗口尺寸、最小化/最大化、置顶及原生拖动 |
+| Development | 文件监听、WASM 热重载、Native 重新编译与重启、编译成功后替换运行程序 |
+| Build & Package | WASM 压缩、资源嵌入、Windows GUI EXE、版本信息、ICO 图标和多格式发布 |
+
+### Native Go 与 Linear WASM
+
+Native 端提供普通 Go 服务：
+
+```go
+// services/user.go
+package services
+
+type User struct {
+    ID   int
+    Name string
+}
+
+type UserService struct{}
+
+func (*UserService) GetUser(id int) (User, error) {
+    return User{ID: id, Name: "Tom"}, nil
+}
+```
+
+Native 应用启动时注册服务，并嵌入 Linear UI 构建资源：
+
+```go
+package main
+
+import (
+    "embed"
+    "log"
+
+    "example.com/myapp/services"
+    "github.com/23jdd/Linear/desktop"
+)
+
+//go:embed assets/*
+var assets embed.FS
+
+func main() {
+    app := desktop.New(&desktop.Options{
+        Title:     "My Application",
+        Width:     1000,
+        Height:    700,
+        Frameless: true,
+        Assets:    assets,
+    })
+
+    if err := app.RegisterService(&services.UserService{}); err != nil {
+        log.Fatal(err)
+    }
+    if err := app.Run(); err != nil {
+        log.Fatal(err)
+    }
+}
+```
+
+配置 `linear.json` 中的服务并运行 `linear generate` 后，WASM 端像调用普通 Go 方法一样调用服务：
+
+```go
+package main
+
+import (
+    "example.com/myapp/frontend/bindings"
+    ui "github.com/23jdd/Linear"
+)
+
+func main() {
+    label := ui.Text("Ready")
+    button := ui.Button("Get user").OnClick(func() {
+        go func() {
+            user, err := bindings.UserService.GetUser(1)
+            if err != nil {
+                label.SetText(err.Error())
+                return
+            }
+            label.SetText(user.Name)
+        }()
+    })
+    ui.Run(ui.Column(label, button).Gap(12).Padding(24))
+}
+```
+
+本地资源通过 `app.Resources()` 暴露为同源 URL，可以直接交给 Image、Video、Audio 等现有组件；不需要把大文件编码到 RPC 消息中。
+
+### Window Backend
+
+| 后端 | 选择方式 | 运行时 |
+| --- | --- | --- |
+| WebView2（默认） | `desktop.WebView2()` | Windows 原生嵌入，依赖 WebView2 Runtime |
+| Chrome App Mode | `desktop.ChromeAppMode()` | 独立 Chromium 窗口，使用隔离 profile |
+| CEF Host | `desktop.CEF()` | 外部 CEF 宿主，需要单独部署对应 Runtime |
+
+通过 `desktop.Options.Backend` 或独立窗口的 `WindowOptions.Backend` 选择后端。WASM 可使用 `desktop.CurrentWindow()` 从 goroutine 调用窗口控制 API（如 `Minimize`、`Maximize`、`Restore`、`StartDrag`）。
+
+目前 Native 窗口与打包后端主要面向 Windows。Chrome/CEF 的窗口样式控制为尽力支持；逐像素透明窗口尚不支持，真实 CEF 窗口仍需在安装 Runtime 的环境中验证。
+
+### Desktop CLI
+
+| 命令 | 功能 |
+| --- | --- |
+| `linear init` | 初始化桌面项目 |
+| `linear generate` | 生成 WASM Client |
+| `linear dev` | 文件监听、自动构建、热重载 |
+| `linear build` | 编译 WASM 和 Native Go，生成可执行文件 |
+| `linear package` | 打包 EXE、ZIP、Portable 或 MSI |
+| `linear run` | 运行已构建的原生程序 |
+| `linear clean` | 清理开发构建产物（保留发布包） |
+| `linear doctor` | 检查 Go、窗口 Runtime 和可选打包工具 |
+
+运行仓库中的 [Native Desktop 示例](desktop/examples/native)：
+
+```bash
+go run ./cmd/linear dev -dir ./desktop/examples/native
+go run ./cmd/linear build -dir ./desktop/examples/native
+go run ./cmd/linear package -dir ./desktop/examples/native -format zip -no-build
+```
+
+构建产物位于 `dist/`，发布包位于 `dist/packages/`。Package 默认执行 Release 构建，也可使用 `-no-build` 复用已有程序。
+
+```bash
+linear package -format exe
+linear package -format portable -backend chrome
+linear package -format zip -backend cef -cef-dir C:/CEF/runtime
+linear package -format msi
+```
+
+EXE、ZIP、Portable 已验证；MSI 需要 WiX Toolset v4 或更新版本，本机尚未验证实际安装包生成。CEF 包携带已组装的运行时目录；WebView2 和 Chrome 不自动下载安装 Runtime。
+
+更多配置、窗口 API、RPC、资源生命周期和发布说明，见 [Linear Desktop 开发文档](docs/desktop-runtime.md)。
 
 ## 组件总览
 
@@ -158,7 +307,8 @@ ui.SetTheme(ui.Dark)
 | [Custom Slider](examples/customslider/main.go) | 纯 Box 实现滑块和 RGB Color Picker |
 | [Easy Editor](examples/editor/main.go) | Box + Canvas 自定义文本、光标、选区和 IME |
 | [Fetch](examples/fetch/main.go) | Browser Fetch HTTP 请求与取消示例 |
-| [Desktop](examples/desktop/main.go) | 菜单栏、属性编辑器、日历、剪贴板及命令 |
+| [Desktop controls](examples/desktop/main.go) | Web UI 中的菜单栏、属性编辑器、日历、剪贴板及命令 |
+| [Native Desktop](desktop/examples/native) | 原生窗口、自定义标题栏、Go Service、WASM RPC 和本地资源 |
 | [Media players](examples/media/main.go) | 视频和音频播放、自定义控制栏、本地文件 |
 | [Advanced features](examples/features/main.go) | 虚拟列表、Canvas、事件、动画、路由和主题 |
 
@@ -185,6 +335,7 @@ go run ./cmd/linear ./examples/features
 | [底层文本输入](docs/edit.md) | EditContext、IME、UTF-8 索引、自定义编辑器 |
 | [HTTP Fetch](docs/fetch.md) | 泛型 JSON、链式请求、文件上传与异步取消 |
 | [桌面控件与应用能力](docs/desktop.md) | Clipboard、Notification、Shortcut、Command、10 个控件 |
+| [Linear Desktop](docs/desktop-runtime.md) | Native Host、窗口后端、代码生成、HTTP RPC、资源系统、开发与发布 |
 | [数据与导航](docs/data.md) | 表格、列表、树、标签页、虚拟列表 |
 | [交互组件](docs/interaction.md) | 弹窗、菜单、Toast、命令面板 |
 | [音频和视频](docs/media.md) | Video、Audio、播放控制、本地文件、屏幕流预览 |
@@ -192,7 +343,7 @@ go run ./cmd/linear ./examples/features
 | [滚动条](docs/scrollbar.md) | 滚动条主题与样式 |
 | [完整 API 参考](docs/api.md) | 由源码生成的公开签名 |
 
-## 编译与部署
+## Web 编译与部署
 
 应用的目标平台为 `GOOS=js`、`GOARCH=wasm`。
 
@@ -221,7 +372,7 @@ go run ./cmd/docgen
 go run ./cmd/docgen -check
 ```
 
-GitHub CI 检查代码格式、原生测试、WASM 编译、浏览器测试、示例构建和 API 文档，详见 [CI 配置](.github/workflows/ci.yml)。
+GitHub CI 检查代码格式、原生测试、WASM 编译、浏览器测试、示例构建、API 文档，以及 Windows Desktop 构建与发布打包，详见 [CI 配置](.github/workflows/ci.yml)。
 
 
 ## Dock 工作区

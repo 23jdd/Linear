@@ -1,3 +1,5 @@
+//go:build !js
+
 // Command linear builds and serves an ordinary Go WASM application with the
 // private boot document and Go runtime loader. The app contains only Go.
 package main
@@ -14,6 +16,8 @@ import (
 	"path/filepath"
 	"runtime"
 	"time"
+
+	"github.com/23jdd/Linear/internal/desktopcli"
 )
 
 const boot = `<!doctype html>
@@ -31,6 +35,12 @@ const boot = `<!doctype html>
 </script></body></html>`
 
 func main() {
+	if len(os.Args) > 1 && desktopcli.IsCommand(os.Args[1]) {
+		if err := desktopcli.Run(os.Args[1:]); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	addr := flag.String("addr", "127.0.0.1:8080", "HTTP listen address")
 	flag.Parse()
 	if flag.NArg() != 1 {

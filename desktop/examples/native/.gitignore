@@ -1,0 +1,6 @@
+.linear/
+dist/
+assets/app.wasm*
+assets/wasm_exec.js
+assets/revision
+assets/.linear-static.json
