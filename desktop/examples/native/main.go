@@ -6,6 +6,7 @@ import (
 	"embed"
 	"log"
 	"os"
+	"runtime"
 
 	"github.com/23jdd/Linear/desktop"
 	"github.com/23jdd/Linear/desktop/examples/native/services"
@@ -23,7 +24,7 @@ func main() {
 		options.Backend = desktop.CEF()
 	case "":
 		// A packaged executable may select its default backend through PE metadata.
-		if backend := desktop.PackagedBackend(); backend == "" || backend == "webview2" {
+		if backend := desktop.PackagedBackend(); runtime.GOOS == "windows" && (backend == "" || backend == "webview2") {
 			options.MinWidth, options.MinHeight = 500, 380
 		}
 	case "webview2":

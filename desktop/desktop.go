@@ -226,6 +226,7 @@ func (a *App) Run() error {
 		a.windows[w] = struct{}{}
 	}
 	a.running = true
+	defer watchAppTermination(a)()
 	for w := range a.windows {
 		a.startWindow(w)
 	}
@@ -290,7 +291,9 @@ func (a *App) startWindow(w *Window) {
 	entry := a.entry + "?window=" + w.token
 	debug := a.options.Debug || buildDebug == "1" || os.Getenv("LINEAR_DEV_ASSETS") != ""
 	go func() {
-		err := backend.Run(w.ctx, w.options, entry, debug, w.ready)
+		ctx := context.WithValue(w.ctx, windowReadyKey{}, (<-chan struct{})(w.pageLoaded))
+		ctx = context.WithValue(ctx, windowGoneKey{}, (<-chan struct{})(w.pageGone))
+		err := backend.Run(ctx, w.options, entry, debug, w.ready)
 		w.finish()
 		a.mu.Lock()
 		if err != nil && a.firstErr == nil {

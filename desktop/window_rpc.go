@@ -33,6 +33,8 @@ func (a *App) serveWindowEvents(response http.ResponseWriter, request *http.Requ
 	response.Header().Set("Content-Type", "text/event-stream")
 	_, _ = io.WriteString(response, ": connected\n\n")
 	flusher.Flush()
+	w.pageConnected()
+	defer w.pageDisconnected(10 * time.Second)
 	ticker := time.NewTicker(15 * time.Second)
 	defer ticker.Stop()
 	for {
@@ -91,15 +93,19 @@ func (a *App) serveWindow(response http.ResponseWriter, request *http.Request) {
 	case "close":
 		w.Close()
 	case "show":
-		w.Show()
+		if err = w.checkWindowAction(c.Action); err == nil {
+			w.Show()
+		}
 	case "hide":
-		w.Hide()
+		if err = w.checkWindowAction(c.Action); err == nil {
+			w.Hide()
+		}
 	case "reload":
 		w.Reload()
 	case "bounds":
 		if c.Bounds.Width <= 0 || c.Bounds.Height <= 0 {
 			err = errors.New("linear: invalid bounds")
-		} else {
+		} else if err = w.checkWindowAction(c.Action); err == nil {
 			w.SetBounds(c.Bounds)
 		}
 	case "minimize", "maximize", "restore", "state", "title", "frameless", "resizable", "topmost", "drag", "resize":

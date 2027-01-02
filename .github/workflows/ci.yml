@@ -29,6 +29,8 @@ jobs:
         run: go test ./desktop/... ./internal/...
       - name: Build self-contained Desktop example
         run: go run ./cmd/linear build -dir ./desktop/examples/native
+      - name: Build Desktop starter example
+        run: go run ./cmd/linear build -dir ./desktop/examples/starter
       - name: Package Desktop release
         run: go run ./cmd/linear package -dir ./desktop/examples/native -format zip -no-build
       - name: Upload Windows application
@@ -42,6 +44,55 @@ jobs:
         with:
           name: linear-desktop-package-windows
           path: desktop/examples/native/dist/packages/*
+          if-no-files-found: error
+
+  desktop-unix:
+    name: Desktop ${{ matrix.os }} build and package
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Test Desktop runtime and package formats
+        run: go test ./desktop/... ./internal/...
+      - name: Exercise Chrome App Mode in a Linux graphical session
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          if command -v xvfb-run >/dev/null && (command -v google-chrome >/dev/null || command -v google-chrome-stable >/dev/null || command -v chromium >/dev/null || command -v chromium-browser >/dev/null); then
+            LINEAR_TEST_CHROME=1 xvfb-run -a go test ./desktop -run '^TestExternalWindowSmoke/chrome$' -v
+          else
+            echo "::warning::Chrome or Xvfb unavailable; skipping graphical smoke test"
+          fi
+      - name: Build Desktop example
+        run: go run ./cmd/linear build -dir ./desktop/examples/native
+      - name: Package ZIP
+        run: go run ./cmd/linear package -dir ./desktop/examples/native -format zip -no-build
+      - name: Package Linux TAR.GZ and portable directory
+        if: runner.os == 'Linux'
+        run: |
+          go run ./cmd/linear package -dir ./desktop/examples/native -format tar.gz -no-build
+          go run ./cmd/linear package -dir ./desktop/examples/native -format portable -no-build
+      - name: Package macOS app bundle
+        if: runner.os == 'macOS'
+        run: go run ./cmd/linear package -dir ./desktop/examples/native -format app -no-build
+      - name: Upload packaged archives
+        uses: actions/upload-artifact@v4
+        with:
+          name: linear-desktop-package-${{ runner.os }}
+          path: |
+            desktop/examples/native/dist/packages/*.zip
+            desktop/examples/native/dist/packages/*.tar.gz
+            desktop/examples/native/dist/packages/*.sha256
           if-no-files-found: error
 
   native:

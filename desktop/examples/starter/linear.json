@@ -13,7 +13,6 @@
   "package": {
     "version": "0.1.0",
     "publisher": "Linear",
-    "format": "zip",
-    "backend": "webview2"
+    "format": "zip"
   }
 }

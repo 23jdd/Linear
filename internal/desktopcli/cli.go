@@ -94,12 +94,12 @@ func Run(args []string) error {
 	var release PackageConfig
 	var noBuild bool
 	if command == "package" {
-		flags.StringVar(&release.Format, "format", "", "exe, zip, portable or msi (default zip)")
+		flags.StringVar(&release.Format, "format", "", "Windows: exe/zip/portable/msi; Linux: zip/tar.gz/portable; macOS: app/zip (default zip)")
 		flags.StringVar(&release.Backend, "backend", "", "webview2, chrome or cef")
 		flags.StringVar(&release.Version, "version", "", "release version (major.minor.patch)")
 		flags.StringVar(&release.Publisher, "publisher", "", "application publisher")
 		flags.StringVar(&release.ID, "id", "", "stable application ID")
-		flags.StringVar(&release.Icon, "icon", "", "Windows .ico file")
+		flags.StringVar(&release.Icon, "icon", "", "package icon (Windows .ico, Linux .png/.svg, macOS .icns)")
 		flags.StringVar(&release.CEFDir, "cef-dir", "", "assembled CEF runtime directory")
 		flags.BoolVar(&noBuild, "no-build", false, "package the existing dist executable")
 	}
@@ -150,6 +150,7 @@ func Run(args []string) error {
 		return dev(ctx, root, cfg)
 	case "run":
 		cmd := exec.CommandContext(ctx, exePath(root, cfg))
+		configureChildShutdown(cmd)
 		cmd.Dir = root
 		cmd.Stdout = os.Stdout
 		cmd.Stderr = os.Stderr

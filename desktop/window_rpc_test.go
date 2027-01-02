@@ -22,6 +22,31 @@ type commandBackend struct {
 	entries  chan string
 	commands chan string
 }
+
+func TestWindowPageReconnect(t *testing.T) {
+	w := newWindow(nil, WindowOptions{})
+	defer w.Close()
+	w.pageConnected()
+	select {
+	case <-w.pageLoaded:
+	default:
+		t.Fatal("missing page connection signal")
+	}
+	w.pageDisconnected(100 * time.Millisecond)
+	w.pageConnected()
+	select {
+	case <-w.pageGone:
+		t.Fatal("reload closed window")
+	case <-time.After(150 * time.Millisecond):
+	}
+	w.pageDisconnected(20 * time.Millisecond)
+	select {
+	case <-w.pageGone:
+	case <-time.After(time.Second):
+		t.Fatal("missing page close signal")
+	}
+}
+
 type commandHandle struct {
 	fakeHandle
 	title    string

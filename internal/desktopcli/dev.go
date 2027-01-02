@@ -24,6 +24,7 @@ type child struct {
 
 func launch(ctx context.Context, root, target, assets, dir string) (*child, error) {
 	cmd := exec.CommandContext(ctx, target)
+	configureChildShutdown(cmd)
 	cmd.Dir = root
 	cmd.Env = append(os.Environ(), "LINEAR_DEV_ASSETS="+assets)
 	cmd.Stdout = os.Stdout
@@ -39,8 +40,7 @@ func (p *child) stop() {
 	if p == nil {
 		return
 	}
-	_ = p.cmd.Process.Kill()
-	<-p.done
+	stopChild(p)
 	_ = os.RemoveAll(p.dir)
 }
 

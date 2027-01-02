@@ -18,6 +18,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -39,11 +40,18 @@ type PackageConfig struct {
 var packageID = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`)
 
 func resolvePackage(c Config, override PackageConfig) (PackageConfig, error) {
+	return resolvePackageForOS(c, override, runtime.GOOS)
+}
+
+func resolvePackageForOS(c Config, override PackageConfig, goos string) (PackageConfig, error) {
 	id := "linear." + c.Name
-	if !packageID.MatchString(id) {
+	if !packageID.MatchString(id) || (goos == "darwin" && strings.Contains(id, "_")) {
 		id = stableID("linear.app.", c.Name)
 	}
 	p := PackageConfig{Format: "zip", Backend: "webview2", Version: "0.1.0", Publisher: c.Name, ID: id}
+	if goos == "linux" || goos == "darwin" {
+		p.Backend = "chrome"
+	}
 	merge := func(v PackageConfig) {
 		if v.Format != "" {
 			p.Format = v.Format
@@ -73,18 +81,26 @@ func resolvePackage(c Config, override PackageConfig) (PackageConfig, error) {
 	merge(override)
 	p.Format = strings.ToLower(p.Format)
 	p.Backend = strings.ToLower(p.Backend)
-	switch p.Format {
-	case "exe", "zip", "portable", "msi":
-	default:
-		return p, fmt.Errorf("linear: unknown package format %q", p.Format)
+	formats := map[string]string{"windows": "exe zip portable msi", "linux": "zip tar.gz portable", "darwin": "app zip"}
+	if p.Format == "tgz" && goos == "linux" {
+		p.Format = "tar.gz"
+	}
+	if !slices.Contains(strings.Fields(formats[goos]), p.Format) {
+		return p, fmt.Errorf("linear: package format %q is not supported on %s (supported: %s)", p.Format, goos, formats[goos])
 	}
 	switch p.Backend {
 	case "webview2", "chrome", "cef":
 	default:
 		return p, fmt.Errorf("linear: unknown package backend %q", p.Backend)
 	}
+	if p.Backend == "webview2" && goos != "windows" {
+		return p, fmt.Errorf("linear: WebView2 requires Windows; choose -backend chrome or cef on %s", goos)
+	}
 	if !packageID.MatchString(p.ID) {
 		return p, errors.New("linear: package id must contain letters, digits, dots, underscores or hyphens")
+	}
+	if goos == "darwin" && strings.Contains(p.ID, "_") {
+		return p, errors.New("linear: macOS bundle id must not contain underscores")
 	}
 	if len(p.Publisher) > 512 || strings.IndexFunc(p.Publisher, func(r rune) bool { return r < 32 }) >= 0 {
 		return p, errors.New("linear: invalid package publisher")
@@ -252,8 +268,11 @@ func validatePEMachine(path, arch string) error {
 // packageApp builds into a private staging directory and never modifies an
 // existing dist executable, even when adding PE resources to a --no-build copy.
 func packageApp(ctx context.Context, root string, c Config, p PackageConfig, debug, noBuild bool) error {
+	if runtime.GOOS == "linux" || runtime.GOOS == "darwin" {
+		return packageUnix(ctx, root, c, p, debug, noBuild)
+	}
 	if runtime.GOOS != "windows" {
-		return errors.New("linear: desktop packaging currently requires Windows")
+		return fmt.Errorf("linear: desktop packaging is unsupported on %s", runtime.GOOS)
 	}
 	var cefDir, icon, wix string
 	var err error

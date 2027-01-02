@@ -49,7 +49,7 @@
 | `bindings` | string | `frontend/bindings/bindings_gen.go` | 自动生成的 Go WASM Client 源文件路径，须以 `.go` 结尾。会覆盖生成文件，不要在其中编写手动代码。 |
 | `wasmOpt` | boolean | `false` | 是否在 Release WASM 构建中运行 `wasm-opt -Oz`；需要 PATH 中安装 Binaryen 的 `wasm-opt`。 |
 | `services` | array | 空数组 | 需要分析并生成 WASM Client 的 Go Service 列表。 |
-| `package` | object | 见发布配置 | 可选 Windows 发布配置；仅在打包时使用。 |
+| `package` | object | 见发布配置 | 可选桌面发布配置；仅在打包时使用。 |
 
 ### 目录与资源
 
@@ -138,17 +138,17 @@ user, err := bindings.UserService.GetUser(1)
 
 ## 发布配置 `package`
 
-`package` 由 `linear package` 读取，可省略整个对象或任意可选字段。当前发布打包面向 Windows。
+`package` 由 `linear package` 读取，可省略整个对象或任意可选字段。Windows、Linux 和 macOS 在各自目标平台打包。
 
 | 字段 | 类型 | 默认值 | 说明 | CLI 参数 |
 | --- | --- | --- | --- | --- |
-| `format` | string | `zip` | 发布格式：`exe`、`zip`、`portable`、`msi`。 | `-format` |
-| `backend` | string | `webview2` | 打包窗口后端：`webview2`、`chrome`、`cef`。 | `-backend` |
+| `format` | string | `zip` | Windows：`exe`、`zip`、`portable`、`msi`；Linux：`zip`、`tar.gz`、`portable`；macOS：`app`、`zip`。 | `-format` |
+| `backend` | string | Windows: `webview2`；Linux/macOS: `chrome` | 打包窗口后端：`webview2`（仅 Windows）、`chrome`、`cef`。跨平台项目建议省略以采用平台默认值。 | `-backend` |
 | `version` | string | `0.1.0` | 三段数字版本 `major.minor.patch`；每段最大 65535，MSI 的 major/minor 最大 255。 | `-version` |
-| `publisher` | string | `name` 的值 | 发布者/公司名称，写入 Windows 版本信息和 MSI 元数据。不是代码签名证书。 | `-publisher` |
+| `publisher` | string | `name` 的值 | 发布者/公司名称，写入发布元数据及 Windows 版本信息和 MSI 元数据。不是代码签名证书。 | `-publisher` |
 | `id` | string | `linear.<name>`（必要时生成稳定 ID） | 稳定的应用标识。1–128 个字符，首字符须为 ASCII 字母或数字，其余允许字母、数字、`.`、`_`、`-`。 | `-id` |
-| `icon` | string | 空 | 可选 Windows `.ico` 文件；支持项目相对路径或绝对路径。 | `-icon` |
-| `cefDir` | string | 空 | CEF 运行时目录；仅 `backend: "cef"` 时有效且必需，支持项目相对路径或绝对路径。 | `-cef-dir` |
+| `icon` | string | 空 | Windows `.ico`、Linux `.png`/`.svg`（包内资源）、macOS `.icns`；支持项目相对路径或绝对路径。 | `-icon` |
+| `cefDir` | string | 空 | CEF 运行时目录（macOS 为完整 `cefclient.app` 或其父目录）；仅 `backend: "cef"` 时有效且必需，支持相对路径或绝对路径。 | `-cef-dir` |
 
 `id` 在应用升级时应保持不变，尤其用于 MSI 升级。版本号不要加 `v` 前缀或 `-beta` 等后缀。
 
@@ -157,15 +157,17 @@ user, err := bindings.UserService.GetUser(1)
 | 值 | 输出方式 | 说明 |
 | --- | --- | --- |
 | `exe` | 独立 EXE | 支持 WebView2 / Chrome；不支持 CEF。 |
-| `zip` | ZIP 压缩包 | 解压后运行，支持全部三个后端。 |
-| `portable` | 便携目录 | 已展开的应用和必要文件，支持全部三个后端。 |
+| `zip` | ZIP 压缩包 | 全平台；解压后运行，macOS 内含 `.app`。 |
+| `portable` | 便携目录 | Windows / Linux；已展开的应用和必要文件。 |
 | `msi` | Windows 安装包 | 需要 PATH 中的 WiX Toolset v4+。支持安装、卸载和升级。 |
+| `tar.gz` | Linux 归档 | 保留执行权限和内部相对符号链接。 |
+| `app` | macOS 应用包 | 完整 `.app`，含 Info.plist、可执行文件及资源。macOS ZIP 内也包含完整 `.app`。 |
 
 ### Backend
 
 | 值 | 依赖 | 发布要求 |
 | --- | --- | --- |
-| `webview2` | Microsoft WebView2 Runtime | 目标机器需已安装 Runtime。 |
+| `webview2` | Microsoft WebView2 Runtime | 仅 Windows，目标机器需已安装 Runtime。 |
 | `chrome` | Chrome/Chromium 应用窗口 | 目标机器需安装受支持的浏览器。 |
 | `cef` | 外部 CEF Host | 需要已组装的 `cefDir`，打包时复制到应用旁的 `cef/` 目录。 |
 
@@ -193,9 +195,9 @@ linear package -format msi -version 1.0.0
 linear package -format zip -backend cef -cef-dir C:/CEF/runtime
 ```
 
-`-dir`、`-debug`、`-no-build` 是 CLI 参数，不是 JSON 字段。`-no-build` 复用现有的 `dist/<name>.exe`；默认 `linear package` 会先进行 Release 构建。
+`-dir`、`-debug`、`-no-build` 是 CLI 参数，不是 JSON 字段。`-no-build` 复用现有的 `dist/<name>.exe`（Windows）或 `dist/<name>`（Linux/macOS）；默认 `linear package` 会先进行 Release 构建。
 
-发布包位于 `dist/packages/`，例如 `myapp-1.0.0-windows-amd64-webview2.msi`。EXE、ZIP 和 MSI 还会生成对应的 `.sha256` 文件；`linear clean` 不删除已发布的包。
+发布包位于 `dist/packages/`，例如 `myapp-1.0.0-windows-amd64-webview2.msi`、`myapp-1.0.0-linux-amd64-chrome.tar.gz`、`myapp-1.0.0-darwin-arm64-chrome.app`。EXE、ZIP、MSI 和 TAR.GZ 还会生成对应的 `.sha256` 文件；`linear clean` 不删除已发布的包。Linux/macOS 依赖可执行文件旁的 `linear-package.json` 选择后端，必须保留完整发布目录。macOS 发布签名和公证需要另外完成。
 
 ### 与 Go `desktop.Options` 的关系
 

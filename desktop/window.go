@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"sync"
+	"time"
 
 	"github.com/23jdd/Linear/desktop/protocol"
 )
@@ -91,11 +92,68 @@ type Window struct {
 	done           chan struct{}
 	token          string
 	reload         chan struct{}
+	pageLoaded     chan struct{}
+	pageLoadedOnce sync.Once
+	pageGone       chan struct{}
+	pageGoneOnce   sync.Once
+	pageStreams    int
+	pageGeneration uint64
+	pageTimer      *time.Timer
 }
+
+type windowReadyKey struct{}
+type windowGoneKey struct{}
 
 func newWindow(a *App, o WindowOptions) *Window {
 	ctx, cancel := context.WithCancel(context.Background())
-	return &Window{app: a, options: o, ctx: ctx, cancel: cancel, hidden: o.Hidden, done: make(chan struct{}), reload: make(chan struct{})}
+	return &Window{app: a, options: o, ctx: ctx, cancel: cancel, hidden: o.Hidden, done: make(chan struct{}), reload: make(chan struct{}), pageLoaded: make(chan struct{}), pageGone: make(chan struct{})}
+}
+
+// A browser may keep running after its last app window is closed (particularly
+// on macOS). Allow reconnects and hot reloads before treating the authenticated
+// page's disappearance as closure. Only external Unix process backends use it.
+func (w *Window) pageConnected() {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.pageStreams++
+	w.pageGeneration++
+	if w.pageTimer != nil {
+		w.pageTimer.Stop()
+		w.pageTimer = nil
+	}
+	w.pageLoadedOnce.Do(func() { close(w.pageLoaded) })
+}
+
+func (w *Window) pageDisconnected(grace time.Duration) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.pageStreams--
+	if w.closed || w.pageStreams != 0 {
+		return
+	}
+	w.pageGeneration++
+	generation := w.pageGeneration
+	w.pageTimer = time.AfterFunc(grace, func() {
+		w.mu.Lock()
+		defer w.mu.Unlock()
+		if !w.closed && w.pageStreams == 0 && w.pageGeneration == generation {
+			w.pageGoneOnce.Do(func() { close(w.pageGone) })
+		}
+	})
+}
+
+// Process backends without native window discovery report unsupported commands
+// through RPC rather than implying that a no-op WindowHandle changed a window.
+func (w *Window) checkWindowAction(action string) error {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.closed || w.handle == nil {
+		return ErrWindowNotReady
+	}
+	if h, ok := w.handle.(interface{ supportsWindowAction(string) bool }); ok && !h.supportsWindowAction(action) {
+		return ErrWindowUnsupported
+	}
+	return nil
 }
 func (w *Window) ready(h WindowHandle) {
 	w.mu.Lock()
@@ -117,6 +175,10 @@ func (w *Window) ready(h WindowHandle) {
 func (w *Window) finish() {
 	w.mu.Lock()
 	w.closed = true
+	if w.pageTimer != nil {
+		w.pageTimer.Stop()
+		w.pageTimer = nil
+	}
 	w.handle = nil
 	w.cancel()
 	w.doneOnce.Do(func() { close(w.done) })
@@ -156,6 +218,10 @@ func (w *Window) Close() {
 		return
 	}
 	w.closed = true
+	if w.pageTimer != nil {
+		w.pageTimer.Stop()
+		w.pageTimer = nil
+	}
 	w.cancel()
 	if !w.started {
 		w.doneOnce.Do(func() { close(w.done) })

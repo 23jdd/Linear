@@ -17,23 +17,23 @@ import (
 
 func TestPackageConfig(t *testing.T) {
 	cfg := Config{Name: "my-app", Package: &PackageConfig{Format: "portable", Backend: "cef", CEFDir: "cef", Version: "1.2.3", Publisher: "Example", ID: "com.example.app"}}
-	got, err := resolvePackage(cfg, PackageConfig{Format: "zip", Version: "2.0.0"})
+	got, err := resolveWindowsPackage(cfg, PackageConfig{Format: "zip", Version: "2.0.0"})
 	if err != nil || got.Format != "zip" || got.Version != "2.0.0" || got.Backend != "cef" || got.ID != "com.example.app" {
 		t.Fatalf("%+v %v", got, err)
 	}
 	for _, p := range []PackageConfig{
 		{Format: "unknown"}, {Backend: "unknown"}, {Backend: "cef"}, {Backend: "cef", Format: "exe", CEFDir: "cef"}, {Version: "../evil"}, {Version: "1.2"}, {Version: "1.2.65536"}, {Version: "256.1.1", Format: "msi"}, {ID: "../evil"},
 	} {
-		if _, err = resolvePackage(Config{Name: "app"}, p); err == nil {
+		if _, err = resolveWindowsPackage(Config{Name: "app"}, p); err == nil {
 			t.Fatalf("accepted %+v", p)
 		}
 	}
 	for _, name := range []string{"CON", "NUL", "foo?bar", "app."} {
-		if _, err = resolvePackage(Config{Name: name}, PackageConfig{}); err == nil {
+		if _, err = resolveWindowsPackage(Config{Name: name}, PackageConfig{}); err == nil {
 			t.Fatalf("accepted %s", name)
 		}
 	}
-	if _, err = resolvePackage(Config{Name: "My App"}, PackageConfig{}); err != nil {
+	if _, err = resolveWindowsPackage(Config{Name: "My App"}, PackageConfig{}); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -50,7 +50,7 @@ func TestPackageBundleAndWiX(t *testing.T) {
 		}
 	}
 	c := Config{Name: "My App"}
-	p, err := resolvePackage(c, PackageConfig{Backend: "cef", CEFDir: runtimeDir, Publisher: "A & B", ID: "com.example.app"})
+	p, err := resolveWindowsPackage(c, PackageConfig{Backend: "cef", CEFDir: runtimeDir, Publisher: "A & B", ID: "com.example.app"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -166,4 +166,8 @@ func TestPEVersionAndICO(t *testing.T) {
 	if int(binary.LittleEndian.Uint16(resource)) != len(resource) || !bytes.Contains(resource, utf16Bytes("1.2.3.0")) {
 		t.Fatal("invalid version resource")
 	}
+}
+
+func resolveWindowsPackage(c Config, p PackageConfig) (PackageConfig, error) {
+	return resolvePackageForOS(c, p, "windows")
 }

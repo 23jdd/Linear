@@ -3,15 +3,47 @@
 package desktopcli
 
 import (
+	"bytes"
+	"embed"
 	"encoding/json"
 	"fmt"
-	"github.com/23jdd/Linear/internal/desktopgen"
 	"go/format"
 	"os"
 	"path/filepath"
 	"runtime/debug"
 	"strings"
+	"text/template"
+
+	"github.com/23jdd/Linear/internal/desktopgen"
 )
+
+//go:embed templates/starter
+var starterTemplates embed.FS
+
+func starterFiles(module, name string) (map[string]string, error) {
+	files := make(map[string]string)
+	for _, path := range []string{"main.go", "services/starter.go", "frontend/main.go", "README.md"} {
+		src, err := starterTemplates.ReadFile("templates/starter/" + path + ".tmpl")
+		if err != nil {
+			return nil, err
+		}
+		tmpl, err := template.New(path).Parse(string(src))
+		if err != nil {
+			return nil, err
+		}
+		var out bytes.Buffer
+		if err = tmpl.Execute(&out, struct{ Module, Name string }{module, name}); err != nil {
+			return nil, err
+		}
+		files[path] = out.String()
+	}
+	logo, err := starterTemplates.ReadFile("templates/starter/frontend/logo.svg")
+	if err != nil {
+		return nil, err
+	}
+	files["frontend/logo.svg"] = string(logo)
+	return files, nil
+}
 
 func initProject(directory string) error {
 	root, err := filepath.Abs(directory)
@@ -33,21 +65,24 @@ func initProject(directory string) error {
 		return fmt.Errorf("choose a directory with a Go module-compatible name")
 	}
 	module := "example.com/" + name
-	cfg := Config{Name: name, Native: ".", Frontend: "./frontend", Bindings: "frontend/bindings/bindings_gen.go", Assets: "assets", Services: []desktopgen.Service{{Package: "./services", Type: "UserService"}}, Package: &PackageConfig{Format: "zip", Backend: "webview2", Version: "0.1.0", Publisher: name}}
-	config, _ := json.MarshalIndent(cfg, "", "  ")
-	files := map[string]string{"linear.json": string(config) + "\n", "assets/keep.txt": "Linear build prepares the WASM assets here.\n", ".gitignore": ".linear/\ndist/\nassets/app.wasm*\nassets/wasm_exec.js\nassets/revision\nassets/.linear-static.json\n"}
+	cfg := Config{Name: name, Native: ".", Frontend: "./frontend", Bindings: "frontend/bindings/bindings_gen.go", Assets: "assets", Services: []desktopgen.Service{{Package: "./services", Type: "StarterService"}}, Package: &PackageConfig{Format: "zip", Version: "0.1.0", Publisher: name}}
+	config, err := json.MarshalIndent(cfg, "", "  ")
+	if err != nil {
+		return err
+	}
+	files, err := starterFiles(module, name)
+	if err != nil {
+		return err
+	}
+	files["linear.json"] = string(config) + "\n"
+	files["assets/keep.txt"] = "Linear build prepares the WASM assets here.\n"
+	files[".gitignore"] = ".linear/\ndist/\nassets/app.wasm*\nassets/wasm_exec.js\nassets/revision\nassets/.linear-static.json\n"
 	mod := "module " + module + "\n\ngo 1.27\n"
 	if info, ok := debug.ReadBuildInfo(); ok && info.Main.Path == "github.com/23jdd/Linear" && info.Main.Version != "(devel)" && info.Main.Version != "" {
 		mod += "\nrequire github.com/23jdd/Linear " + info.Main.Version + "\n"
 	}
 	files["go.mod"] = mod
-	files["main.go"] = fmt.Sprintf("package main\n\nimport (\n\"embed\"\n\"log\"\n\"github.com/23jdd/Linear/desktop\"\n\"%s/services\"\n)\n\n//go:embed assets/*\nvar assets embed.FS\n\nfunc main(){app:=desktop.New(&desktop.Options{Title:%q, Assets:assets});if err:=app.RegisterService(&services.UserService{});err!=nil{log.Fatal(err)};if err:=app.Run();err!=nil{log.Fatal(err)}}\n", module, name)
-	files["services/user.go"] = "package services\n\ntype User struct { ID int; Name string }\ntype UserService struct{}\nfunc (*UserService) GetUser(id int)(User,error){return User{ID:id,Name:\"Tom\"},nil}\n"
-	files["frontend/main.go"] = fmt.Sprintf("//go:build js && wasm\n\npackage main\n\nimport (\n\"fmt\"\nui \"github.com/23jdd/Linear\"\n\"%s/frontend/bindings\"\n)\n\nfunc main(){status:=ui.Text(\"Ready\");ui.Run(ui.Column(ui.Heading(\"Linear Desktop\"),ui.Button(\"Get user\").OnClick(func(){go func(){user,err:=bindings.UserService.GetUser(1);if err!=nil{status.SetText(err.Error());return};status.SetText(fmt.Sprintf(\"%%d: %%s\",user.ID,user.Name))}()}),status).Gap(12).Padding(24))}\n", module)
 	for path, data := range files {
-		if path == "main.go" {
-			data = "//go:build !js\n\n" + data
-		}
 		if filepath.Ext(path) == ".go" {
 			formatted, err := format.Source([]byte(data))
 			if err != nil {

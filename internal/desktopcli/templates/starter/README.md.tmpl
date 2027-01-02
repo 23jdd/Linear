@@ -1,0 +1,27 @@
+# {{.Name}}
+
+A Linear Desktop starter written entirely in Go. Enter a name to call a real
+Native Go service, inspect the native runtime and measure the RPC round trip.
+The interface is Go WASM; no npm, JavaScript, HTML or CSS files are needed.
+
+## Develop
+
+```sh
+go get github.com/23jdd/Linear
+linear generate
+go mod tidy
+linear dev
+```
+
+Windows uses WebView2 by default. See [Linear Desktop](https://github.com/23jdd/Linear)
+for other window backends and runtime requirements.
+
+## Project structure
+
+- `main.go`: creates the native window and registers `StarterService`.
+- `services/starter.go`: ordinary native Go methods and models.
+- `frontend/main.go`: the entire UI built from Linear components.
+- `frontend/bindings/`: generated, type-safe Go WASM client. Do not edit manually.
+- `linear.json`: build, service generation and packaging configuration.
+
+Build with `linear build`, or create a release with `linear package`.
