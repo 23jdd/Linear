@@ -95,10 +95,11 @@ go run github.com/23jdd/Linear/cmd/linear .
 | 布局 | Box、Flex、Row、Column、Stack、Grid、Container、Scroll、Spacer、Card、Header、Sidebar |
 | 基础 | Text、Label、Heading、RichText、Span、LineBreak、InlineImage、Link、RouteLink、Button、IconButton、Icon、Badge、Avatar、Separator、Skeleton、Kbd、Tooltip、Progress、Alert、EmptyState、ThemeToggle |
 | 输入 | Input、Textbox、Textarea、DatePicker、NumberInput、Select、Combobox、Checkbox、Radio、RadioGroup、Switch、Slider、FileUpload、OpenFileDialog、OpenDirectoryDialog、Form |
-| 数据 | Table、DataGrid、List、Tree、Accordion、Tabs、Breadcrumb、Pagination、VirtualList |
+| 数据 | Table、DataGrid（虚拟滚动、排序、列宽调整、编辑）、List、Tree、Accordion、Tabs、Breadcrumb、Pagination、VirtualList |
+| 桌面 | MenuBar、ToolBar、StatusBar、ColorPicker、PropertyGrid、Timeline、Calendar、Carousel、SplitButton、NumberSlider |
 | 交互 | Dropdown、Popover、Dialog、Drawer、Toast、ToastRegion、ContextMenu、CommandPalette、Resizable |
 | 图形 | Image、Canvas、Chart（折线、面积、柱状、散点、饼图、环形图） |
-| 应用 | Router、主题、浏览器标题和图标、Open、DownLoad、LocalStorage、键鼠与 Pointer 事件 |
+| 应用 | Router、主题、浏览器标题和图标、Open、DownLoad、LocalStorage、Clipboard、Notification、Shortcut、Command、键鼠与 Pointer 事件 |
 
 ## 开发体验
 
@@ -155,12 +156,14 @@ ui.SetTheme(ui.Dark)
 | [Custom Slider](examples/customslider/main.go) | 纯 Box 实现滑块和 RGB Color Picker |
 | [Easy Editor](examples/editor/main.go) | Box + Canvas 自定义文本、光标、选区和 IME |
 | [Fetch](examples/fetch/main.go) | Browser Fetch HTTP 请求与取消示例 |
+| [Desktop](examples/desktop/main.go) | 菜单栏、属性编辑器、日历、剪贴板及命令 |
 | [Advanced features](examples/features/main.go) | 虚拟列表、Canvas、事件、动画、路由和主题 |
 
 ```bash
 go run ./cmd/linear ./examples/customslider
 go run ./cmd/linear ./examples/editor
 go run ./cmd/linear ./examples/fetch
+go run ./cmd/linear ./examples/desktop
 go run ./cmd/linear ./examples/features
 ```
 
@@ -177,6 +180,7 @@ go run ./cmd/linear ./examples/features
 | [表单控件](docs/forms.md) | 输入、选择、滑块、文件上传 |
 | [底层文本输入](docs/edit.md) | EditContext、IME、UTF-8 索引、自定义编辑器 |
 | [HTTP Fetch](docs/fetch.md) | 泛型 JSON、链式请求、文件上传与异步取消 |
+| [桌面控件与应用能力](docs/desktop.md) | Clipboard、Notification、Shortcut、Command、10 个控件 |
 | [数据与导航](docs/data.md) | 表格、列表、树、标签页、虚拟列表 |
 | [交互组件](docs/interaction.md) | 弹窗、菜单、Toast、命令面板 |
 | [图形与媒体](docs/graphics.md) | Image、Canvas、Chart、ClipPath |

@@ -441,9 +441,10 @@ func (w *BoxWidget) UpdateCharacterBounds(start int, rects []Rect) *BoxWidget {
 	return w
 }
 
-// EditContext listeners are on a non-DOM EventTarget. Release those explicitly
-// before dom destroys a widget subtree, while preserving reused children.
+// Release retained widget resources before dom destroys a subtree, while
+// preserving reused children (including command views and EditContext listeners).
 func stopEditTree(root dom.Element, includeSelf bool, keep ...dom.Element) {
+	stopCommandViews(root, includeSelf, keep...)
 	for box, s := range editSessions {
 		if (!includeSelf && root.JSValue().Equal(box.node.JSValue())) || !root.Contains(box.node) {
 			continue

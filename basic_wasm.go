@@ -31,6 +31,7 @@ type ButtonWidget struct {
 	variant              Variant
 	size                 Size
 	enabled, loading     bool
+	command              *ActionCommand
 }
 
 func Button(text string) *ButtonWidget {
@@ -87,13 +88,17 @@ func (w *ButtonWidget) IconBytes(format ImageFormat, data []byte) *ButtonWidget 
 
 func (w *ButtonWidget) SetEnabled(v bool) *ButtonWidget {
 	w.enabled = v
-	w.node.Disabled(!v || w.loading)
+	w.syncEnabled()
 	return w
+}
+func (w *ButtonWidget) syncEnabled() {
+	w.node.Disabled(!w.enabled || w.loading || (w.command != nil && !w.command.Enabled()))
 }
 func (w *ButtonWidget) SetLoading(v bool) *ButtonWidget {
 	w.loading = v
 	setHidden(w.spinner, !v)
-	w.node.Disabled(!w.enabled || v).Attr("aria-busy", boolstr(v))
+	w.syncEnabled()
+	w.node.Attr("aria-busy", boolstr(v))
 	return w
 }
 func (w *ButtonWidget) Submit() *ButtonWidget { w.node.Type("submit"); return w }

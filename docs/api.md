@@ -408,6 +408,39 @@ func (w *BoxWidget) BorderBottomColor(value Color) *BoxWidget
 func (w *BoxWidget) BorderTopColor(value Color) *BoxWidget
 ```
 
+## calendar_wasm.go
+
+源文件：[calendar_wasm.go](../calendar_wasm.go)
+
+```go
+type CalendarWidget struct {
+	*Widget[*CalendarWidget]
+	// contains filtered or unexported fields
+}
+
+func Calendar() *CalendarWidget
+
+func (w *CalendarWidget) SetValue(date time.Time) *CalendarWidget
+
+func (w *CalendarWidget) Value() time.Time
+
+func (w *CalendarWidget) SetMonth(date time.Time) *CalendarWidget
+
+func (w *CalendarWidget) Month() time.Time
+
+func (w *CalendarWidget) WeekStart(day time.Weekday) *CalendarWidget
+
+func (w *CalendarWidget) DateRange(minimum, maximum time.Time) *CalendarWidget
+
+func (w *CalendarWidget) OnChange(fn func(time.Time)) *CalendarWidget
+
+func (w *CalendarWidget) OnMonthChanged(fn func(time.Time)) *CalendarWidget
+
+func (w *CalendarWidget) PreviousMonth() *CalendarWidget
+
+func (w *CalendarWidget) NextMonth() *CalendarWidget
+```
+
 ## canvas_wasm.go
 
 源文件：[canvas_wasm.go](../canvas_wasm.go)
@@ -532,6 +565,39 @@ func (p *Painter) MeasureText(text string) float64
 func (p *Painter) DrawImage(image *ImageWidget, x, y, w, h float64) *Painter
 ```
 
+## carousel_wasm.go
+
+源文件：[carousel_wasm.go](../carousel_wasm.go)
+
+```go
+type CarouselWidget struct {
+	*Widget[*CarouselWidget]
+	// contains filtered or unexported fields
+}
+
+func Carousel(items ...Component) *CarouselWidget
+
+func (w *CarouselWidget) SetItems(items ...Component) *CarouselWidget
+
+func (w *CarouselWidget) SetIndex(i int) *CarouselWidget
+
+func (w *CarouselWidget) Index() int
+
+func (w *CarouselWidget) Count() int
+
+func (w *CarouselWidget) Loop(v bool) *CarouselWidget
+
+func (w *CarouselWidget) Next() *CarouselWidget
+
+func (w *CarouselWidget) Previous() *CarouselWidget
+
+func (w *CarouselWidget) OnChange(fn func(int)) *CarouselWidget
+
+func (w *CarouselWidget) Add(items ...Component) *CarouselWidget
+
+func (w *CarouselWidget) Clear() *CarouselWidget
+```
+
 ## chart.go
 
 源文件：[chart.go](../chart.go)
@@ -641,6 +707,81 @@ func PolygonClip(points ...ClipPoint) ClipShape
 func (w *Widget[T]) ClipPath(shape ClipShape) T
 
 func (w *Widget[T]) ClearClipPath() T
+```
+
+## clipboard_wasm.go
+
+源文件：[clipboard_wasm.go](../clipboard_wasm.go)
+
+```go
+var Clipboard ClipboardService
+
+type ClipboardService struct{}
+
+func (ClipboardService) Supported() bool
+
+func (ClipboardService) WriteText(text string, done ...func(error))
+
+func (ClipboardService) ReadText(success func(string), failure ...func(error))
+```
+
+## command_wasm.go
+
+源文件：[command_wasm.go](../command_wasm.go)
+
+```go
+type KeyChord struct {
+	Key                    string
+	Ctrl, Shift, Alt, Meta bool
+}
+
+func CtrlKey(key string) KeyChord
+
+func (k KeyChord) String() string
+
+type ShortcutBinding struct {
+	// contains filtered or unexported fields
+}
+
+func Shortcut(chord KeyChord, fn func()) *ShortcutBinding
+
+func (b *ShortcutBinding) SetEnabled(v bool) *ShortcutBinding
+
+func (b *ShortcutBinding) AllowInText(v bool) *ShortcutBinding
+
+func (b *ShortcutBinding) AllowRepeat(v bool) *ShortcutBinding
+
+func (b *ShortcutBinding) Close()
+
+type ActionCommand struct {
+	// contains filtered or unexported fields
+}
+
+func Command(label string) *ActionCommand
+
+func (c *ActionCommand) SetText(label string) *ActionCommand
+
+func (c *ActionCommand) Text() string
+
+func (c *ActionCommand) Icon(icon IconValue) *ActionCommand
+
+func (c *ActionCommand) OnExecute(fn func()) *ActionCommand
+
+func (c *ActionCommand) SetEnabled(v bool) *ActionCommand
+
+func (c *ActionCommand) Enabled() bool
+
+func (c *ActionCommand) Shortcut(chord KeyChord) *ActionCommand
+
+func (c *ActionCommand) AllowShortcutInText(v bool) *ActionCommand
+
+func (c *ActionCommand) Execute() bool
+
+func (c *ActionCommand) MenuItem() MenuItem
+
+func (c *ActionCommand) Close()
+
+func (w *ButtonWidget) Command(c *ActionCommand) *ButtonWidget
 ```
 
 ## core_wasm.go
@@ -823,43 +964,6 @@ func (w *TableWidget) AddRow(cells ...string) *TableWidget
 
 func (w *TableWidget) Caption(s string) *TableWidget
 
-type DataColumn struct {
-	Label             string
-	Sortable, Numeric bool
-}
-
-type DataCell struct {
-	Value   string
-	Content Component
-}
-
-type DataRow struct {
-	ID                 string
-	Cells              []DataCell
-	Selected, Disabled bool
-}
-
-type DataGridWidget struct {
-	*Widget[*DataGridWidget]
-	// contains filtered or unexported fields
-}
-
-func DataGrid(columns ...DataColumn) *DataGridWidget
-
-func (w *DataGridWidget) Selectable(v bool) *DataGridWidget
-
-func (w *DataGridWidget) SetRows(rows ...DataRow) *DataGridWidget
-
-func (w *DataGridWidget) Sort(index int, ascending bool) *DataGridWidget
-
-func (w *DataGridWidget) Selected() []string
-
-func (w *DataGridWidget) SetSelected(ids ...string) *DataGridWidget
-
-func (w *DataGridWidget) OnSelectionChange(fn func([]string)) *DataGridWidget
-
-func (w *DataGridWidget) OnSort(fn func(int, bool)) *DataGridWidget
-
 type ListItem struct {
 	Title, Description string
 	Icon               IconValue
@@ -953,6 +1057,226 @@ func (w *PaginationWidget) Page() int
 func (w *PaginationWidget) SetTotal(v int) *PaginationWidget
 
 func (w *PaginationWidget) OnChange(fn func(int)) *PaginationWidget
+```
+
+## datagrid_wasm.go
+
+源文件：[datagrid_wasm.go](../datagrid_wasm.go)
+
+```go
+type DataColumn struct {
+	Label             string
+	Sortable, Numeric bool
+}
+
+type DataCell struct {
+	Value   string
+	Content Component
+}
+
+type DataRow struct {
+	ID                 string
+	Cells              []DataCell
+	Selected, Disabled bool
+}
+
+type CellEditEvent struct {
+	RowID           string
+	Column          int
+	OldValue, Value string
+}
+
+type DataGridWidget struct {
+	*Widget[*DataGridWidget]
+	// contains filtered or unexported fields
+}
+
+func DataGrid(columns ...DataColumn) *DataGridWidget
+
+func (w *DataGridWidget) Selectable(v bool) *DataGridWidget
+
+func (w *DataGridWidget) VirtualScroll(rowHeight, viewportHeight float64) *DataGridWidget
+
+func (w *DataGridWidget) Virtual(v bool) *DataGridWidget
+
+func (w *DataGridWidget) HeightPx(height float64) *DataGridWidget
+
+func (w *DataGridWidget) Overscan(rows int) *DataGridWidget
+
+func (w *DataGridWidget) RenderedRange() (first, end int)
+
+func (w *DataGridWidget) RenderedCount() int
+
+func (w *DataGridWidget) Count() int
+
+func (w *DataGridWidget) RefreshViewport() *DataGridWidget
+
+func (w *DataGridWidget) ScrollTo(index int) *DataGridWidget
+
+func (w *DataGridWidget) SetRows(rows ...DataRow) *DataGridWidget
+
+func (w *DataGridWidget) Sort(index int, ascending bool) *DataGridWidget
+
+func (w *DataGridWidget) Selected() []string
+
+func (w *DataGridWidget) SetSelected(ids ...string) *DataGridWidget
+
+func (w *DataGridWidget) OnSelectionChange(fn func([]string)) *DataGridWidget
+
+func (w *DataGridWidget) OnSort(fn func(int, bool)) *DataGridWidget
+
+func (w *DataGridWidget) ResizableColumns(v bool) *DataGridWidget
+
+func (w *DataGridWidget) SetColumnWidth(column int, width float64) *DataGridWidget
+
+func (w *DataGridWidget) ColumnWidth(column int) float64
+
+func (w *DataGridWidget) OnColumnResize(fn func(int, float64)) *DataGridWidget
+
+func (w *DataGridWidget) Editable(v bool) *DataGridWidget
+
+func (w *DataGridWidget) EditableColumns(columns ...int) *DataGridWidget
+
+func (w *DataGridWidget) SetCell(rowID string, column int, value string) *DataGridWidget
+
+func (w *DataGridWidget) Cell(rowID string, column int) (string, bool)
+
+func (w *DataGridWidget) OnCellEdit(fn func(CellEditEvent)) *DataGridWidget
+```
+
+## desktop_controls_wasm.go
+
+源文件：[desktop_controls_wasm.go](../desktop_controls_wasm.go)
+
+```go
+type ColorPickerWidget struct {
+	*Widget[*ColorPickerWidget]
+	// contains filtered or unexported fields
+}
+
+func ColorPicker(label string) *ColorPickerWidget
+
+func (w *ColorPickerWidget) SetValue(value Color) *ColorPickerWidget
+
+func (w *ColorPickerWidget) SetRGB(value uint32) *ColorPickerWidget
+
+func (w *ColorPickerWidget) Value() Color
+
+func (w *ColorPickerWidget) RGB() uint32
+
+func (w *ColorPickerWidget) OnInput(fn func(Color)) *ColorPickerWidget
+
+func (w *ColorPickerWidget) OnChange(fn func(Color)) *ColorPickerWidget
+
+func (w *ColorPickerWidget) SetEnabled(v bool) *ColorPickerWidget
+
+type NumberSliderWidget struct {
+	*Widget[*NumberSliderWidget]
+	// contains filtered or unexported fields
+}
+
+func NumberSlider(label string) *NumberSliderWidget
+
+func (w *NumberSliderWidget) Range(lo, hi float64) *NumberSliderWidget
+
+func (w *NumberSliderWidget) Step(v float64) *NumberSliderWidget
+
+func (w *NumberSliderWidget) DragPixels(v float64) *NumberSliderWidget
+
+func (w *NumberSliderWidget) SetValue(v float64) *NumberSliderWidget
+
+func (w *NumberSliderWidget) Value() float64
+
+func (w *NumberSliderWidget) OnChange(fn func(float64)) *NumberSliderWidget
+
+func (w *NumberSliderWidget) SetEnabled(v bool) *NumberSliderWidget
+```
+
+## desktop_wasm.go
+
+源文件：[desktop_wasm.go](../desktop_wasm.go)
+
+```go
+type MenuGroup struct {
+	Label string
+	Items []MenuItem
+}
+
+type MenuBarWidget struct{ *Widget[*MenuBarWidget] }
+
+func MenuBar(groups ...MenuGroup) *MenuBarWidget
+
+func (w *MenuBarWidget) SetMenus(groups ...MenuGroup) *MenuBarWidget
+
+func ToolBar(items ...Component) *LayoutWidget
+
+func StatusBar(items ...Component) *LayoutWidget
+
+type SplitButtonWidget struct {
+	*Widget[*SplitButtonWidget]
+	// contains filtered or unexported fields
+}
+
+func SplitButton(label string, items ...MenuItem) *SplitButtonWidget
+
+func (w *SplitButtonWidget) OnClick(fn func()) *SplitButtonWidget
+
+func (w *SplitButtonWidget) Command(c *ActionCommand) *SplitButtonWidget
+
+func (w *SplitButtonWidget) SetText(label string) *SplitButtonWidget
+
+func (w *SplitButtonWidget) Icon(icon IconValue) *SplitButtonWidget
+
+func (w *SplitButtonWidget) SetItems(items ...MenuItem) *SplitButtonWidget
+
+func (w *SplitButtonWidget) Variant(v Variant) *SplitButtonWidget
+
+func (w *SplitButtonWidget) Size(v Size) *SplitButtonWidget
+
+func (w *SplitButtonWidget) SetEnabled(v bool) *SplitButtonWidget
+
+func (w *SplitButtonWidget) Open() *SplitButtonWidget
+
+func (w *SplitButtonWidget) Close() *SplitButtonWidget
+
+type PropertyItem struct {
+	Name   string
+	Editor Component
+}
+
+type PropertyGridWidget struct {
+	*Widget[*PropertyGridWidget]
+	// contains filtered or unexported fields
+}
+
+func PropertyGrid(items ...PropertyItem) *PropertyGridWidget
+
+func (w *PropertyGridWidget) SetItems(items ...PropertyItem) *PropertyGridWidget
+
+func (w *PropertyGridWidget) Add(items ...PropertyItem) *PropertyGridWidget
+
+func (w *PropertyGridWidget) Clear() *PropertyGridWidget
+
+func (w *PropertyGridWidget) LabelWidth(px float64) *PropertyGridWidget
+
+type TimelineItem struct {
+	Title, Time, Description string
+	Icon                     IconValue
+	Tone                     Tone
+}
+
+type TimelineWidget struct {
+	*Widget[*TimelineWidget]
+	// contains filtered or unexported fields
+}
+
+func Timeline(items ...TimelineItem) *TimelineWidget
+
+func (w *TimelineWidget) SetItems(items ...TimelineItem) *TimelineWidget
+
+func (w *TimelineWidget) Add(items ...TimelineItem) *TimelineWidget
+
+func (w *TimelineWidget) Clear() *TimelineWidget
 ```
 
 ## edit_wasm.go
@@ -1470,6 +1794,8 @@ type MenuItem struct {
 	Icon             IconValue
 	Disabled, Danger bool
 	OnClick          func()
+
+	Command *ActionCommand
 }
 
 type MenuWidget struct {
@@ -1721,6 +2047,43 @@ func (w *LinkWidget) SetChildren(items ...Component) *LinkWidget
 func (w *LinkWidget) NewTab(enabled bool) *LinkWidget
 
 func (w *LinkWidget) Route(enabled bool) *LinkWidget
+```
+
+## notification_wasm.go
+
+源文件：[notification_wasm.go](../notification_wasm.go)
+
+```go
+var Notification NotificationService
+
+type NotificationService struct{}
+
+type NotificationPermission string
+
+const (
+	NotificationDefault NotificationPermission = "default"
+	NotificationGranted NotificationPermission = "granted"
+	NotificationDenied  NotificationPermission = "denied"
+)
+
+type NotificationOptions struct {
+	Body, Icon, Tag string
+	Silent          bool
+}
+
+type NotificationHandle struct {
+	// contains filtered or unexported fields
+}
+
+func (NotificationService) Supported() bool
+
+func (n NotificationService) Permission() NotificationPermission
+
+func (n NotificationService) RequestPermission(fn func(NotificationPermission, error))
+
+func (n NotificationService) Show(title string, options ...NotificationOptions) (*NotificationHandle, error)
+
+func (h *NotificationHandle) Close() error
 ```
 
 ## richtext_wasm.go

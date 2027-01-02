@@ -86,7 +86,7 @@ func main() {
 
 	// 3. Real data widgets; short sample datasets avoid pushing other cards
 	// below the screenshot. The virtual list still contains 100,000 items.
-	dataGrid := ui.DataGrid(ui.DataColumn{Label: "Issue", Sortable: true}, ui.DataColumn{Label: "Status", Sortable: true}).Selectable(true).SetRows(
+	dataGrid := ui.DataGrid(ui.DataColumn{Label: "Issue", Sortable: true}, ui.DataColumn{Label: "Status", Sortable: true}).Selectable(true).ResizableColumns(true).SetColumnWidth(0, 100).SetColumnWidth(1, 100).EditableColumns(0).SetRows(
 		ui.DataRow{ID: "1", Cells: []ui.DataCell{{Value: "LIN-01"}, {Value: "Active", Content: ui.Badge("Active").Tone(ui.Success)}}},
 		ui.DataRow{ID: "2", Cells: []ui.DataCell{{Value: "LIN-02"}, {Value: "Review", Content: ui.Badge("Review").Tone(ui.Warning)}}},
 	).OnSelectionChange(func(ids []string) { status.SetText(fmt.Sprintf("%d selected", len(ids))) })
@@ -179,21 +179,35 @@ func main() {
 		ui.Chart(ui.ChartDonut).Viewport(360, 180).SetTitle("Donut").SetSlices(ui.ChartSlice{Label: "Done", Value: 65, Color: "#A59BFF"}, ui.ChartSlice{Label: "Open", Value: 35, Color: "#8CBBF0"}).ShowLegend(false),
 	).Gap(12)
 	chartCard := section("Charts", chartGrid)
+	// Desktop controls share the same themed widgets and imperative callbacks.
+	save := ui.Command("Save").Icon(ui.IconCheck).Shortcut(ui.CtrlKey("s")).OnExecute(func() { notify("Saved") })
+	desktopGrid := ui.Grid(3,
+		stack(ui.MenuBar(ui.MenuGroup{Label: "File", Items: []ui.MenuItem{save.MenuItem()}}),
+			ui.ToolBar(ui.Button("").Command(save).Size(ui.Small), ui.SplitButton("Export", ui.MenuItem{Label: "PNG", OnClick: func() { notify("PNG") }}).Size(ui.Small).OnClick(func() { notify("Export") })),
+			ui.PropertyGrid(ui.PropertyItem{Name: "Accent", Editor: ui.ColorPicker("").SetValue(ui.RGB(0x8475F5))}, ui.PropertyItem{Name: "Size", Editor: ui.NumberSlider("px").Range(0, 200).SetValue(80)}), ui.StatusBar(ui.Text("Ready"), ui.Spacer(), ui.Text("Ctrl+S"))),
+		ui.Calendar().OnChange(func(t time.Time) { notify(t.Format("2006-01-02")) }),
+		stack(ui.Timeline(ui.TimelineItem{Title: "Created", Time: "09:00", Tone: ui.Info}, ui.TimelineItem{Title: "Saved", Time: "10:00", Icon: ui.IconCheck, Tone: ui.Success}),
+			ui.Carousel(ui.Box(ui.Text("First slide")).HeightPx(68).Padding(10), ui.Box(ui.Text("Second slide")).HeightPx(68).Padding(10)).Loop(true)),
+	).Gap(10)
+	desktopCard := section("Desktop controls", desktopGrid)
 
 	panels := ui.Grid(3, foundation, inputs, data, navigation, appearance, interactions).Gap(10)
 	header := ui.Header("Linear UI — Component showcase", status, button("Update chart", func() { line.SetSeriesValue(0, 4, 15) }), ui.ThemeToggle().Size(ui.Small)).SetDescription("Go WebAssembly · Imperative components")
-	root := ui.Container(ui.Column(header, panels, chartCard, dialog, drawer, commands, ui.ToastRegion()).Gap(10)).MaxWidth(ui.Px(1920)).FillWidth().Padding(12)
+	root := ui.Container(ui.Column(header, panels, chartCard, desktopCard, dialog, drawer, commands, ui.ToastRegion()).Gap(10)).MaxWidth(ui.Px(1920)).FillWidth().Padding(12)
 	// Reflow on smaller screens, without shrinking text or clipping components.
 	root.OnSizeChanged(func(size ui.LayoutSize) {
 		switch {
 		case size.Width >= 1440:
 			panels.Columns(3)
+			desktopGrid.Columns(3)
 			chartGrid.Columns(6)
 		case size.Width >= 920:
 			panels.Columns(2)
+			desktopGrid.Columns(3)
 			chartGrid.Columns(3)
 		default:
 			panels.Columns(1)
+			desktopGrid.Columns(1)
 			if size.Width >= 560 {
 				chartGrid.Columns(2)
 			} else {

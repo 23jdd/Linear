@@ -16,6 +16,8 @@ type MenuItem struct {
 	Icon             IconValue
 	Disabled, Danger bool
 	OnClick          func()
+	// Command, when non-nil, supplies the label, icon and execution callback.
+	Command *ActionCommand
 }
 type MenuWidget struct {
 	*Widget[*MenuWidget]
@@ -36,6 +38,33 @@ func Dropdown(label string, items ...MenuItem) *MenuWidget {
 func menuButtons(items []MenuItem, menu dom.Element, close func()) {
 	clearComponentChildren(menu)
 	for _, item := range items {
+		if c := item.Command; c != nil {
+			b := dom.Button().Type("button").Class("lu-menu-item")
+			if item.Danger {
+				b.Class("lu-menu-danger")
+			}
+			icon, label, key := span("lu-menu-command-icon"), span("lu-menu-command-label"), span("lu-menu-shortcut")
+			b.Children(icon, label, key)
+			bindCommandView(b, c, func() {
+				clearComponentChildren(icon)
+				if c.icon != "" {
+					icon.Children(makeIcon(c.icon))
+				}
+				setHidden(icon, c.icon == "")
+				label.Text(c.label)
+				key.Text(c.chord.String())
+				setHidden(key, c.chord.Key == "")
+				b.Disabled(item.Disabled || !c.Enabled())
+			})
+			b.Onclick(func(dom.Event) {
+				if !item.Disabled && c.Enabled() {
+					close()
+					c.Execute()
+				}
+			})
+			menu.Children(b)
+			continue
+		}
 		b := dom.Button().Type("button").Class("lu-menu-item").Disabled(item.Disabled)
 		if item.Danger {
 			b.Class("lu-menu-danger")

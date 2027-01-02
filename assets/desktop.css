@@ -1,0 +1,59 @@
+/* Compact desktop-style controls, using the existing Linear theme tokens. */
+.lu-menubar,.lu-toolbar,.lu-statusbar{box-sizing:border-box;display:flex;align-items:center;gap:4px;min-width:0;background:var(--lu-surface);border:1px solid var(--lu-border);border-radius:var(--lu-radius);padding:4px 6px}
+.lu-menubar{flex-wrap:wrap;position:relative;z-index:2}
+.lu-menubar .lu-menubar-menu summary{height:28px;padding-inline:9px}
+.lu-menubar .lu-menubar-menu .lu-menu{min-width:190px}
+.lu-toolbar{flex-wrap:wrap}
+.lu-statusbar{font-size:12px;color:var(--lu-muted);padding:7px 10px;gap:8px}
+.lu-menu-command-label{flex:1;min-width:0}.lu-menu-command-icon{display:inline-flex;align-items:center;flex:none}.lu-menu-shortcut{font-size:11px;color:var(--lu-muted);margin-left:auto;white-space:nowrap}
+.lu-split-button{display:inline-flex;align-items:center;width:max-content;max-width:100%;vertical-align:middle}
+.lu-split-button>button{border-top-right-radius:0;border-bottom-right-radius:0}
+.lu-split-button .lu-split-trigger{border-top-left-radius:0;border-bottom-left-radius:0;border-left-color:var(--lu-border-strong);padding-inline:7px}
+.lu-split-button .lu-dropdown .lu-menu{left:auto;right:0}
+.lu-color-picker{display:flex;align-items:center;gap:8px;min-width:0}
+.lu-color-swatch{flex:none;width:46px;height:34px;padding:3px;border:1px solid var(--lu-border);border-radius:var(--lu-radius);background:var(--lu-surface);cursor:pointer}
+.lu-color-swatch::-webkit-color-swatch-wrapper{padding:0}.lu-color-swatch::-webkit-color-swatch{border:0;border-radius:4px}
+.lu-color-swatch::-moz-color-swatch{border:0;border-radius:4px}
+.lu-color-swatch:focus-visible{outline:2px solid var(--lu-focus);outline-offset:2px}
+.lu-color-swatch:disabled{opacity:.6;cursor:not-allowed}.lu-color-hex{font:12px ui-monospace,monospace;min-width:0;flex:1}
+.lu-number-slider{display:flex;align-items:center;min-width:0;border:1px solid var(--lu-border);background:var(--lu-surface);border-radius:var(--lu-radius);overflow:hidden;min-height:33px}
+.lu-number-slider-handle{display:flex;align-items:center;min-width:0;align-self:stretch;flex:1;padding:5px 10px;font-size:12px;font-weight:500;color:var(--lu-muted);cursor:ew-resize;touch-action:none;user-select:none}
+.lu-number-slider-handle:hover,.lu-number-slider-handle[data-dragging]{background:var(--lu-accent-soft);color:var(--lu-accent-ink)}
+.lu-number-slider-handle[aria-disabled="true"]{cursor:not-allowed;opacity:.5}.lu-number-slider .lu-number-slider-input{width:80px;min-width:60px;flex:none;text-align:right;border:0;border-left:1px solid var(--lu-border);border-radius:0;background:transparent}
+.lu-property-grid{background:var(--lu-surface);border:1px solid var(--lu-border);border-radius:var(--lu-radius);min-width:0;--lu-property-label:36%}
+.lu-property-row{display:grid;grid-template-columns:minmax(0,var(--lu-property-label)) minmax(0,1fr);align-items:center;gap:8px;padding:6px 10px;min-width:0}
+.lu-property-row+.lu-property-row{border-top:1px solid var(--lu-border)}.lu-property-name{font-size:12px;color:var(--lu-muted);overflow-wrap:anywhere}.lu-property-editor{min-width:0}
+.lu-timeline{display:flex;flex-direction:column;min-width:0}
+.lu-timeline-item{position:relative;display:flex;gap:10px;min-width:0;padding-bottom:14px}
+.lu-timeline-item:not(:last-child)::before{content:"";position:absolute;left:12px;top:24px;bottom:0;border-left:1px solid var(--lu-border-strong)}
+.lu-timeline-marker{width:25px;height:25px;box-sizing:border-box;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid var(--lu-border-strong);background:var(--lu-surface);color:var(--lu-muted);z-index:1}
+.lu-timeline-marker:empty::after{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.lu-timeline-marker[data-tone="success"]{color:var(--lu-success);background:var(--lu-success-soft)}.lu-timeline-marker[data-tone="accent"]{color:var(--lu-accent-ink);background:var(--lu-accent-soft)}.lu-timeline-marker[data-tone="warning"]{color:var(--lu-warning);background:var(--lu-warning-soft)}.lu-timeline-marker[data-tone="error"]{color:var(--lu-error);background:var(--lu-error-soft)}.lu-timeline-marker[data-tone="info"]{color:var(--lu-info);background:var(--lu-info-soft)}
+.lu-timeline-copy{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;padding-top:3px}.lu-timeline-heading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 8px;font-size:13px}.lu-timeline-heading .lu-muted{font-size:11px}.lu-timeline-description{font-size:12px;color:var(--lu-muted);overflow-wrap:anywhere}
+.lu-calendar{box-sizing:border-box;display:flex;flex-direction:column;gap:7px;padding:10px;border:1px solid var(--lu-border);background:var(--lu-surface);border-radius:var(--lu-radius);width:min(100%,320px);min-width:0}
+.lu-calendar-header{display:flex;align-items:center;justify-content:space-between;gap:6px}.lu-calendar-title{font-size:13px;font-weight:600}.lu-calendar-prev .lu-icon,.lu-carousel-prev .lu-icon{transform:rotate(90deg)}
+.lu-calendar-weekdays,.lu-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;align-items:center}.lu-calendar-weekdays{text-align:center;color:var(--lu-muted);font-size:11px}
+.lu-calendar-day{display:grid;place-items:center;aspect-ratio:1;min-width:0;max-height:39px;font:500 12px var(--lu-font);border:1px solid transparent;border-radius:6px;background:transparent;color:var(--lu-text);cursor:pointer}
+.lu-calendar-day:hover:not(:disabled){background:var(--lu-subtle)}.lu-calendar-day:focus-visible{outline:2px solid var(--lu-focus);outline-offset:0}.lu-calendar-day.lu-calendar-outside{color:var(--lu-muted);opacity:.65}.lu-calendar-day.lu-calendar-today{border-color:var(--lu-accent)}.lu-calendar-day.lu-calendar-selected{background:var(--lu-primary);color:var(--lu-primary-text);opacity:1}.lu-calendar-day.lu-calendar-selected:hover:not(:disabled){background:var(--lu-primary-hover)}.lu-calendar-day:disabled{opacity:.35;cursor:not-allowed}
+.lu-carousel{display:flex;flex-direction:column;min-width:0;gap:6px;border:1px solid var(--lu-border);background:var(--lu-surface);border-radius:var(--lu-radius);padding:8px}
+.lu-carousel-track,.lu-carousel-panel{min-width:0;min-height:0}.lu-carousel-controls{display:flex;justify-content:space-between;align-items:center;gap:8px}.lu-carousel-dots{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;min-width:0}.lu-carousel-dot{border:0;background:var(--lu-border-strong);border-radius:12px;width:9px;height:9px;padding:0;cursor:pointer}.lu-carousel-dot.lu-carousel-active{background:var(--lu-accent);width:17px}.lu-carousel-dot:focus-visible{outline:2px solid var(--lu-focus);outline-offset:3px}
+.lu-data-grid .lu-table th{position:relative}
+.lu-data-grid .lu-grid-resize{position:absolute;z-index:2;right:0;top:0;bottom:0;width:8px;cursor:col-resize;touch-action:none;user-select:none}
+.lu-grid-resize:hover,.lu-grid-resize[data-dragging],.lu-grid-resize:focus-visible{background:var(--lu-accent);outline:none}
+.lu-data-grid .lu-grid-fixed,.lu-data-grid.lu-grid-virtual .lu-table{table-layout:fixed}
+.lu-data-grid .lu-grid-fixed th,.lu-grid-virtual .lu-table th{overflow:hidden;text-overflow:ellipsis}
+.lu-grid-fixed .lu-sort-button,.lu-grid-virtual .lu-sort-button{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.lu-grid-virtual{overflow:auto;overflow-anchor:none}
+.lu-grid-virtual .lu-table{border-collapse:separate;border-spacing:0}
+.lu-grid-virtual .lu-table thead th{position:sticky;top:0;z-index:1;background:var(--lu-subtle)}
+.lu-grid-virtual .lu-table tbody .lu-grid-row>td{box-sizing:border-box;padding:0 12px;height:var(--lu-grid-row-height,36px);border-bottom:1px solid var(--lu-border);overflow:hidden}
+.lu-grid-virtual .lu-table tbody .lu-grid-row>td.lu-grid-select{padding:0}
+.lu-grid-virtual .lu-grid-cell-content{height:calc(var(--lu-grid-row-height,36px) - 1px);display:flex;align-items:center;overflow:hidden;white-space:nowrap}
+.lu-grid-virtual .lu-table .lu-grid-spacer>td{padding:0;border:0;line-height:0;font-size:0}
+.lu-grid-virtual .lu-grid-spacer:hover{background:transparent}
+.lu-grid-fixed .lu-grid-cell-content{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lu-grid-editable{cursor:text}
+.lu-grid-editable:focus-visible{outline:2px solid var(--lu-focus);outline-offset:-2px}
+.lu-data-grid .lu-table td.lu-grid-editing{padding:0}
+.lu-grid-editor{display:block;box-sizing:border-box;width:100%;height:100%;min-height:24px;padding:4px 10px;font:inherit;color:var(--lu-text);background:var(--lu-surface);border:1px solid var(--lu-accent);border-radius:3px;outline:none}
+.lu-grid-virtual .lu-grid-editor{height:calc(var(--lu-grid-row-height,36px) - 1px)}

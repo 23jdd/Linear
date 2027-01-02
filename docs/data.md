@@ -26,24 +26,35 @@ table.AddRow("README.md", "Updated", "4 KB")
 
 ## DataGrid
 
-支持自定义组件单元格、列排序及多选。
+支持自定义组件单元格、列排序、多选、固定行高虚拟滚动、列宽调整与单元格编辑。
 
 ```go
 grid := ui.DataGrid(
-    ui.DataColumn{Label: "任务", Sortable: true},
-    ui.DataColumn{Label: "进度", Sortable: true, Numeric: true},
+    ui.DataColumn{Label: "名称", Sortable: true},
+    ui.DataColumn{Label: "分数", Sortable: true, Numeric: true},
     ui.DataColumn{Label: "状态"},
-).Selectable(true)
+).Selectable(true).
+    VirtualScroll(36, 320).
+    Overscan(4).
+    ResizableColumns(true).
+    SetColumnWidth(0, 180).
+    SetColumnWidth(1, 100).
+    EditableColumns(0, 1)
 
-grid.SetRows(
-    ui.DataRow{ID: "1", Cells: []ui.DataCell{
-        {Value: "Build"}, {Value: "80"},
-        {Value: "Running", Content: ui.Badge("Running")},
-    }},
-    ui.DataRow{ID: "2", Cells: []ui.DataCell{
-        {Value: "Test"}, {Value: "100"}, {Value: "Done"},
-    }},
-)
+rows := make([]ui.DataRow, 10000)
+for i := range rows {
+    rows[i] = ui.DataRow{ID: fmt.Sprint(i), Cells: []ui.DataCell{
+        {Value: fmt.Sprintf("Item %d", i)},
+        {Value: fmt.Sprint(i)},
+        {Value: "Ready"},
+    }}
+}
+grid.SetRows(rows...)
+grid.OnCellEdit(func(e ui.CellEditEvent) {
+    fmt.Println(e.RowID, e.Column, e.OldValue, e.Value)
+}).OnColumnResize(func(column int, width float64) {
+    fmt.Println(column, width)
+})
 grid.OnSelectionChange(func(ids []string) {
     fmt.Println(ids)
 }).OnSort(func(column int, ascending bool) {
@@ -51,27 +62,42 @@ grid.OnSelectionChange(func(ids []string) {
 })
 grid.Sort(1, false)
 grid.SetSelected("1")
+grid.ScrollTo(5000)
 ```
 
-| 配置类型 | 字段 |
+| 数据结构 | 字段 |
 |---|---|
 | DataColumn | Label: string；Sortable, Numeric: bool |
 | DataRow | ID: string；Cells: []DataCell；Selected, Disabled: bool |
 | DataCell | Value: string；Content: Component |
+| CellEditEvent | RowID: string；Column: int；OldValue, Value: string |
 
-每行使用唯一且稳定的 ID。即使提供 Content，也应设置 Value 供排序使用。Numeric 列进行数值比较。
+每行使用唯一稳定 ID；即使提供 Content，也应设置 Value 供排序使用。Numeric 使用数字比较，非数字值单独排序。自定义组件只负责自身显示。
 
 | 方法 | 说明 |
 |---|---|
 | `Selectable(bool)` | 是否显示多选控件 |
-| `SetRows(...DataRow)` | 替换数据行 |
-| `Sort(index int, ascending bool)` | 对允许排序的列排序（从 0 开始） |
-| `Selected() []string` | 返回选中的行 ID |
-| `SetSelected(ids ...string)` | 程序设置选中行 |
-| `OnSelectionChange(func([]string))` | 用户改变选择 |
-| `OnSort(func(int, bool))` | 用户改变排序 |
+| `SetRows(...DataRow)` / `Count()` | 替换 / 获取总行数 |
+| `Sort(index int, ascending bool)` | 按可排序列稳定排序（从 0 开始） |
+| `Selected() []string` / `SetSelected(ids ...string)` | 获取 / 设置全表选中项 ID |
+| `OnSelectionChange(func([]string))` / `OnSort(func(int, bool))` | 用户选择 / 排序事件 |
+| `VirtualScroll(rowHeight, viewportHeight float64)` | 启用固定行高虚拟滚动，单位 px，行高至少 24px |
+| `Virtual(bool)` | 启用 / 关闭虚拟化 |
+| `HeightPx(float64)` / `Overscan(int)` | 设置视口高度 / 可见范围外预渲染行数 |
+| `RenderedRange()` / `RenderedCount()` | 当前渲染半开区间 / 行数 |
+| `RefreshViewport()` / `ScrollTo(index int)` | 重新计算视口 / 滚动到排序后的显示行 |
+| `ResizableColumns(bool)` | 表头拖动列宽；聚焦分隔线后可使用左右方向键 |
+| `SetColumnWidth(column int, width float64)` / `ColumnWidth(column int) float64` | 设置 / 获取列宽，范围 48–16384px |
+| `OnColumnResize(func(int, float64))` | 用户拖动或按键调整列宽 |
+| `Editable(bool)` / `EditableColumns(...int)` | 启用所有 / 指定纯文本列编辑 |
+| `Cell(rowID string, column int) (string, bool)` / `SetCell(rowID string, column int, value string)` | 通过稳定 ID 读取 / 更新单元格 |
+| `OnCellEdit(func(CellEditEvent))` | 用户提交修改，包含旧值和新值 |
 
-DataGrid 并不自动分页、请求服务端数据或虚拟化；可结合 Pagination，自行按页更新 SetRows。
+- 双击或按 Enter 开始编辑，Enter 或失焦提交，Escape 取消；IME 组合期间不会用 Enter 提交。编辑中的行离开虚拟窗口、排序或替换数据时取消未提交的编辑。
+- 编辑排序列会更新排序位置。程序主动调用 SetCell、SetSelected、Sort 或 SetColumnWidth 不触发用户事件。
+- 虚拟化只渲染可见行和预渲染行，选中项和文本保存在 Go 模型中。用户传入的自定义组件仍保留实例及内部状态；这类单元格不自动编辑。
+- 列宽调整启用后按固定像素宽度布局，超过视口时横向滚动。虚拟化不包含服务端分页或可变行高；需要分页时可结合 Pagination。
+- 完整示例：`go run ./cmd/linear ./examples/desktop`。
 
 ## List
 

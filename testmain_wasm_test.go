@@ -30,6 +30,9 @@ func TestMain(m *testing.M) {
 		cancel()
 	}
 	mountedCancel = nil
+	for len(shortcutBindings) > 0 {
+		shortcutBindings[len(shortcutBindings)-1].Close()
+	}
 	stopEditTree(dom.Body(), true)
 	dom.Body().Dispose()
 	// The last test can finish within a browser callback that resumed Go.

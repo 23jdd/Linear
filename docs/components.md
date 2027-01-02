@@ -39,6 +39,7 @@ func main() {
 | [表单控件](forms.md) | Input、Textbox、Textarea、DatePicker、NumberInput、Select、Combobox、Checkbox、Radio、RadioGroup、Switch、Slider、FileUpload、OpenFileDialog、OpenDirectoryDialog、Form |
 | [底层文本输入](edit.md) | Box.Edit、EditContext、IME、自定义文本编辑器 |
 | [HTTP Fetch](fetch.md) | Go WASM HTTP 客户端、JSON、表单与异步请求 |
+| [桌面控件与应用能力](desktop.md) | Clipboard、Notification、Shortcut、Command、MenuBar、ToolBar、StatusBar、ColorPicker、PropertyGrid、Timeline、Calendar、Carousel、SplitButton、NumberSlider |
 | [数据和导航](data.md) | Table、DataGrid、List、Tree、Accordion、Tabs、Breadcrumb、Pagination、VirtualList |
 | [高级交互](interaction.md) | Dropdown、Popover、Dialog、Drawer、Toast、ToastRegion、ContextMenu、CommandPalette、Resizable |
 | [图形与媒体](graphics.md) | Image、Canvas、Chart、ClipPath |

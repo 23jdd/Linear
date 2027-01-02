@@ -277,7 +277,7 @@ var nextID uint64
 
 func uniqueID(prefix string) string { nextID++; return fmt.Sprintf("linear-%s-%d", prefix, nextID) }
 
-//go:embed assets/ui.css assets/advanced.css assets/chart.css assets/scroll.css
+//go:embed assets/ui.css assets/advanced.css assets/chart.css assets/scroll.css assets/desktop.css
 var themeFiles embed.FS
 
 const runtimeCSS = `
@@ -305,7 +305,7 @@ func installTheme() {
 		return
 	}
 	var all strings.Builder
-	for _, name := range []string{"assets/ui.css", "assets/advanced.css", "assets/chart.css", "assets/scroll.css"} {
+	for _, name := range []string{"assets/ui.css", "assets/advanced.css", "assets/chart.css", "assets/scroll.css", "assets/desktop.css"} {
 		b, err := themeFiles.ReadFile(name)
 		if err != nil {
 			panic(err)
