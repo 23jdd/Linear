@@ -18,6 +18,8 @@ Windows 默认使用 WebView2，可选择 Chrome App Mode 或外部 CEF Host。�
 
 ## 项目结构
 
+所有 `linear.json` 字段、默认值、路径约束及 CLI 覆盖规则见 [linear.json 配置参考](linear-json.md)。
+
 ```text
 myapp/
   linear.json

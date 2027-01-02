@@ -242,6 +242,8 @@ EXE、ZIP、Portable 已验证；MSI 需要 WiX Toolset v4 或更新版本，本
 
 更多配置、窗口 API、RPC、资源生命周期和发布说明，见 [Linear Desktop 开发文档](docs/desktop-runtime.md)。
 
+项目配置文件的全部字段、默认值与约束，见 [linear.json 配置参考](docs/linear-json.md)。
+
 ## 组件总览
 
 | 类别 | 组件 |
@@ -339,6 +341,7 @@ go run ./cmd/linear serve ./examples/features
 | [HTTP Fetch](docs/fetch.md) | 泛型 JSON、链式请求、文件上传与异步取消 |
 | [桌面控件与应用能力](docs/desktop.md) | Clipboard、Notification、Shortcut、Command、10 个控件 |
 | [Linear Desktop](docs/desktop-runtime.md) | Native Host、窗口后端、代码生成、HTTP RPC、资源系统、开发与发布 |
+| [linear.json 配置参考](docs/linear-json.md) | 项目配置、Service 映射、资源目录、打包字段与默认值 |
 | [数据与导航](docs/data.md) | 表格、列表、树、标签页、虚拟列表 |
 | [交互组件](docs/interaction.md) | 弹窗、菜单、Toast、命令面板 |
 | [音频和视频](docs/media.md) | Video、Audio、播放控制、本地文件、屏幕流预览 |
